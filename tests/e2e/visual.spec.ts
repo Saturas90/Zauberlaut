@@ -58,6 +58,15 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     await page.getByRole('button', { name: 'Buch schließen' }).click();
     await openMap(page);
     await shot(page, size, '04-karte');
+    await openPuzzle(page, 'kopf');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await cast(page, ['K']);
+    await phase(page, 'solved');
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await page.waitForTimeout(1600);
+    await shot(page, size, '05-unterwegs');
+    await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPuzzle(page, 'schatz');
     for (const stones of [['L'], ['M'], ['SCH', 'M'], ['L', 'M']] as Stone[][]) {
       await cast(page, stones);

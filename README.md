@@ -6,6 +6,8 @@ Ein Lern-Rätselspiel für Kinder, die noch nicht lesen können. Ein Wirbelwind 
 
 Läuft im Browser auf Android, iPad und PC. Über „Zum Startbildschirm hinzufügen“ wird es zur App. Nach dem ersten Laden braucht es kein Internet mehr.
 
+Zausel, der Zauberlehrling, läuft durch die Welt: über die Wiese, durchs Dorf und in die Berge. An jeder Stelle, an der etwas vertauscht ist, bleibt er stehen. Ist sie wieder in Ordnung, läuft er weiter.
+
 ## So geht es
 
 1. Eine Stimme sagt, was nicht stimmt: „Nanu! Im Bach schwimmt ein Tisch.“

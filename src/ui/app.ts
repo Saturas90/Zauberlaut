@@ -91,7 +91,9 @@ export class App {
     this.root.dataset.screen = name;
   }
 
-  openPuzzle(puzzle: Puzzle): void {
+  /** Mit `walk` läuft Zausel von der eben gelösten Stelle hierher, sonst kommt er vom Bildrand. */
+  openPuzzle(puzzle: Puzzle, walk = false): void {
+    const from = walk ? (this.puzzle?.leave() ?? null) : null;
     this.closePuzzle();
     this.show('puzzle');
     const screen = new PuzzleScreen({
@@ -106,7 +108,7 @@ export class App {
     });
     this.puzzle = screen;
     this.root.insertBefore(screen.root, this.hud);
-    screen.start();
+    void screen.start(from);
   }
 
   private closePuzzle(): void {
@@ -118,7 +120,7 @@ export class App {
     this.sfx.tap();
     if (endsChapter(puzzle)) { this.showRest(puzzle); return; }
     const next = puzzleAfter(puzzle);
-    if (next && isOpen(next, this.store.solved, this.store.unlockAll)) this.openPuzzle(next);
+    if (next && isOpen(next, this.store.solved, this.store.unlockAll)) this.openPuzzle(next, true);
     else this.show('map');
   }
 
@@ -158,8 +160,9 @@ export class App {
     const play = el('button', { class: 'btn big accent play-btn', svg: svgInline(ICONS.play), attrs: { type: 'button', 'aria-label': 'Spielen' } });
     play.addEventListener('click', () => {
       this.sfx.tap();
-      this.show('map');
-      if (this.store.solved.length === 0) void this.voice.say('satz', 'anfang');
+      const next = nextUnsolved(this.store.solved);
+      if (next) this.openPuzzle(next);
+      else this.show('map');
     });
     const book = iconButton('book', 'Zauberbuch', 'mid', () => {
       this.sfx.tap();
@@ -181,7 +184,7 @@ export class App {
     ]);
   }
 
-  /** Drei Kapitel zum Antippen. Ungelöste Rätsel zeigen nur das falsche Ding. */
+  /** Übersicht der drei Gegenden. Zausel steht dort, wo es weitergeht. Ungelöste Rätsel zeigen nur das falsche Ding. */
   private fillMap(): void {
     const { solved, unlockAll } = this.store;
     const next = PUZZLES.find((p) => !solved.includes(p.id) && isOpen(p, solved, unlockAll));
@@ -197,7 +200,7 @@ export class App {
             const badge = done ? ICONS.star : open ? null : ICONS.lock;
             const node = el('button', {
               class: `node${done ? ' done' : ''}${open ? '' : ' locked'}${puzzle === next ? ' next' : ''}`,
-              svg: `${svgInline(thingArt(shown))}${badge ? `<span class="badge">${svgInline(badge)}</span>` : ''}`,
+              svg: `${svgInline(thingArt(shown))}${badge ? `<span class="badge">${svgInline(badge)}</span>` : ''}${puzzle === next ? `<span class="here">${svgInline(ZAUSEL)}</span>` : ''}`,
               attrs: { type: 'button', 'aria-label': open ? shown : `${shown}, noch zu`, 'data-open': puzzle.id },
             });
             node.addEventListener('click', () => {

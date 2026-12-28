@@ -321,6 +321,15 @@ button:focus-visible {
   color: var(--ink);
 }
 
+/* Hier steht Zausel gerade. */
+.here {
+  position: absolute;
+  left: -16%;
+  top: -34%;
+  width: 52%;
+  animation: bob 2s ease-in-out infinite;
+}
+
 .node.done .badge {
   color: #f0a51c;
 }
@@ -362,26 +371,77 @@ button:focus-visible {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
+/* Zausel und der Weg, auf dem er läuft */
+.puzzle {
+  --walker: clamp(88px, 24vmin, 190px);
+  --ground: calc(var(--walker) * 0.36);
+  --below: var(--ground);
+}
+
+@media (orientation: portrait) {
+  .puzzle {
+    --below: calc(var(--walker) * 0.8);
+  }
+}
+
 .view {
+  container-type: size;
   position: relative;
   min-height: 0;
   overflow: hidden;
   background: #aee0ff;
 }
 
-.stage {
+.strip {
   position: absolute;
   inset: 0;
+}
+
+/* Jede Stelle ragt links und rechts über den Bildschirm hinaus, damit sie mit der nächsten verschmilzt. */
+.stage {
+  position: absolute;
+  inset: 0 -32cqw;
   display: grid;
   place-items: center;
-  container-type: size;
+  padding-bottom: var(--below);
+  overflow: hidden;
+}
+
+.stage.behind {
+  left: -157cqw;
+  right: 93cqw;
+}
+
+.stage.ahead {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36cqw);
+  mask-image: linear-gradient(to right, transparent, #000 36cqw);
+}
+
+.path {
+  position: absolute;
+  z-index: 2;
+  left: -160cqw;
+  right: -35cqw;
+  bottom: 0;
+  height: var(--ground);
+  background: repeat-x 0 0 / auto 100%;
+  pointer-events: none;
+}
+
+.whirlwind {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 22%;
+  width: calc(var(--walker) * 0.9);
+  pointer-events: none;
 }
 
 /* Das Quadrat, das immer ganz zu sehen ist. Himmel und Boden ragen darüber hinaus. */
 .square {
   position: relative;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  width: min(100cqw, 100cqh - var(--below));
+  height: min(100cqw, 100cqh - var(--below));
 }
 
 .layer {
@@ -524,8 +584,9 @@ button:focus-visible {
 /* Umriss des gesuchten Dings, als Gedanke von Zausel */
 .bubble {
   position: absolute;
-  left: calc(var(--safe-l) + 14px);
-  bottom: 22px;
+  z-index: 5;
+  left: calc(var(--safe-l) + var(--walker) * 0.62);
+  bottom: calc(var(--walker) * 0.98);
   width: clamp(92px, 21vmin, 170px);
   height: clamp(92px, 21vmin, 170px);
   padding: 18px;
@@ -538,8 +599,8 @@ button:focus-visible {
 .bubble::after {
   content: '';
   position: absolute;
-  left: 34%;
-  bottom: -14px;
+  left: 8%;
+  bottom: -8px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -565,13 +626,42 @@ button:focus-visible {
 }
 
 .guide {
-  position: relative;
-  flex: none;
-  width: clamp(68px, 14vmin, 120px);
-  min-height: 72px;
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--safe-l) + 10px);
+  bottom: calc(var(--ground) * 0.3);
+  width: calc(var(--walker) * 0.8235);
+  height: var(--walker);
   padding: 0;
   border: 0;
   background: none;
+}
+
+.guide > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.guide.walking > svg {
+  animation: stride 0.64s ease-in-out infinite;
+}
+
+.walking .foot {
+  animation: foot 0.64s ease-in-out infinite;
+}
+
+.walking .foot.other {
+  animation-delay: -0.32s;
+}
+
+.puzzle[data-walking] .guide .badge,
+.puzzle[data-walking] .play {
+  visibility: hidden;
+}
+
+.puzzle[data-walking] .thing {
+  pointer-events: none;
 }
 
 .guide .badge {
@@ -681,6 +771,13 @@ button:focus-visible {
 .casting .stone,
 .casting .slot {
   cursor: default;
+}
+
+@media (orientation: portrait) {
+  /* So hoch wie mit zwei Reihen Steinen, damit die Szene nach dem Lösen nicht springt. */
+  .chapter-3 .tray {
+    min-height: calc(var(--stone) * 2.2 + 42px + clamp(10px, 4vmin, 40px));
+  }
 }
 
 .tray.done {
@@ -1013,9 +1110,14 @@ button:focus-visible {
 @keyframes ready { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 @keyframes appear { from { scale: 0; } to { scale: 1; } }
+@keyframes stride { 0%, 50%, 100% { transform: translateY(0) rotate(-3deg); } 25% { transform: translateY(-5%) rotate(3deg); } 75% { transform: translateY(-5%) rotate(-1deg); } }
+@keyframes foot { 0%, 100% { transform: translate(-9px, 0); } 35% { transform: translate(4px, -11px); } 60% { transform: translate(10px, 0); } }
 @keyframes orbit { 0%, 100% { transform: translateX(-7%) rotate(-9deg); } 50% { transform: translateX(7%) rotate(9deg); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .guide.walking > svg,
+  .foot,
+  .here,
   .layer,
   .figure,
   .wind,

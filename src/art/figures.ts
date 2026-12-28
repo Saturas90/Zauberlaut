@@ -9,7 +9,7 @@ function zausel(mouth: string, eyes: string, extra = ''): Art {
     body:
       `${curve('M112 112C124 106 130 96 128 84', '#27a59b', 12)}<path d="M126 88L118 40" stroke="#8a5434" stroke-width="5" stroke-linecap="round"/><path d="M116 14L121 26L134 28L124 36L127 49L116 42L105 49L108 36L98 28L111 26Z" fill="#ffd23d" stroke="#e8a427" stroke-width="2"/>` +
       '<path d="M70 58C92 54 104 66 104 80C114 84 116 96 110 104C118 112 114 126 106 130C108 144 94 154 84 150C78 158 62 158 56 150C46 154 32 144 34 130C26 126 22 112 30 104C24 96 26 84 36 80C36 66 48 54 70 58Z" fill="#35c2b6"/>' +
-      '<path d="M70 104C86 104 92 116 90 128C88 142 80 146 70 146S52 142 50 128C48 116 54 104 70 104Z" fill="#b9f1ea"/><ellipse cx="54" cy="156" rx="14" ry="8" fill="#ff9a3d"/><ellipse cx="86" cy="156" rx="14" ry="8" fill="#ff9a3d"/>' +
+      '<path d="M70 104C86 104 92 116 90 128C88 142 80 146 70 146S52 142 50 128C48 116 54 104 70 104Z" fill="#b9f1ea"/><g class="foot"><ellipse cx="54" cy="156" rx="14" ry="8" fill="#ff9a3d"/></g><g class="foot other"><ellipse cx="86" cy="156" rx="14" ry="8" fill="#ff9a3d"/></g>' +
       `${curve('M30 112C20 116 16 124 18 132', '#27a59b', 12)}<path d="M28 66C40 40 52 16 78 4C76 14 84 18 92 16C90 34 100 52 112 66C90 78 50 78 28 66Z" fill="#6a45c9"/><path d="M28 66C50 78 90 78 112 66L108 58C90 68 52 68 33 57Z" fill="#ffd23d"/><path d="M66 30L69 37L77 38L71 43L73 51L66 47L59 51L61 43L55 38L63 37Z" fill="#ffd23d"/>` +
       `${eyes}<g fill="#ff8f7a" opacity=".6"><circle cx="42" cy="102" r="6"/><circle cx="98" cy="102" r="6"/></g>${mouth}${extra}`,
   };

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { PUZZLES } from '../../src/core/catalog';
-import { cast, openGame, openMap, openPuzzle, phase, saved, seedSave, shown, spoken, stone, test, thing } from './helpers';
+import { arrived, cast, openGame, openMap, openPuzzle, phase, saved, seedSave, shown, spoken, stone, test, thing } from './helpers';
 
 test('das erste Rätsel jedes Kapitels ist offen, die übrigen öffnen sich der Reihe nach', async ({ page }) => {
   await openGame(page);
@@ -155,7 +155,7 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
     await openMap(page);
     expect(await small()).toEqual([]);
     for (const { id } of PUZZLES) {
-      await page.locator(`[data-open="${id}"]`).click();
+      await openPuzzle(page, id);
       expect(await small(), `${id} bei ${width}x${height}`).toEqual([]);
       // Nichts ragt aus dem Bild, und kein Stein liegt unter einem anderen Knopf.
       const outside = await page.evaluate(() =>
@@ -240,9 +240,12 @@ test('lässt sich mit der Tastatur bedienen und zeigt sofort das verzauberte Din
   await openGame(page);
   await page.getByRole('button', { name: 'Spielen', exact: true }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Alle Rätsel' }).focus();
+  await page.keyboard.press('Enter');
   await page.locator('[data-open="fisch"]').focus();
   await page.keyboard.press('Enter');
   await expect(shown(page)).toHaveAttribute('data-shows', 'Tisch');
+  await arrived(page);
   await stone(page, 'F').focus();
   await page.keyboard.press('Enter');
   await thing(page).focus();

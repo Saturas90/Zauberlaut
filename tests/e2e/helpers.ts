@@ -76,12 +76,22 @@ export async function openGame(page: Page): Promise<string[]> {
 
 export async function openMap(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Spielen', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Rätsel wählen' })).toBeVisible();
+  // „Spielen“ führt an die nächste offene Stelle der Welt. Nur wenn alles gelöst ist, kommt gleich die Übersicht.
+  const map = page.getByRole('region', { name: 'Rätsel wählen' });
+  await expect(map.or(screen(page))).toBeVisible();
+  if (!(await map.isVisible())) await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await expect(map).toBeVisible();
+}
+
+/** Wartet, bis Zausel an der Stelle angekommen ist. */
+export async function arrived(page: Page): Promise<void> {
+  await expect(screen(page)).not.toHaveAttribute('data-walking');
 }
 
 export async function openPuzzle(page: Page, id: string): Promise<void> {
   await page.locator(`[data-open="${id}"]`).click();
   await expect(screen(page)).toHaveAttribute('data-puzzle', id);
+  await arrived(page);
   await phase(page, 'ready');
 }
 

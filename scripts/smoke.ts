@@ -14,7 +14,6 @@ try {
   await page.getByRole('heading', { name: 'Zauberlaut' }).waitFor({ state: 'visible' });
   // Einmal wirklich spielen: Tisch wird mit F zu Fisch.
   await page.getByRole('button', { name: 'Spielen', exact: true }).click();
-  await page.locator('[data-open="fisch"]').click();
   await page.locator('.stones [data-stone="F"]').click();
   await page.locator('button.thing').click();
   await page.getByRole('img', { name: 'Fisch' }).waitFor({ state: 'visible' });

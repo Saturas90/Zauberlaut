@@ -5,6 +5,10 @@ Kurz notiert: was entschieden wurde und warum.
 ## Spiel
 
 - **Figur:** Zausel, ein türkises Zauberwesen mit Hut, frei erfunden. Er wiederholt auf Tipp den Satz und schlägt Pausen vor.
+- **Laufwelt (Wunsch vom 28.12.2026):** Zausel läuft von selbst zur nächsten Stelle, das Kind tippt nur auf „Weiter“. Laufen steuern zu müssen hätte vom Lautetauschen abgelenkt. Rätsel und Regeln sind gleich geblieben.
+- **Ein Weg dauert gut drei Sekunden.** Solange sind die Steine ausgeblendet, zurück zur Übersicht geht es jederzeit. Wer im Gerät „weniger Bewegung“ einstellt, ist in einer halben Sekunde da.
+- **„Spielen“ führt direkt** an die nächste ungelöste Stelle. Die Übersicht liegt hinter dem Knopf oben links und zeigt, wo Zausel steht.
+- **Zwischen den Kapiteln** kommt wie bisher der Pausenvorschlag. Danach läuft Zausel vom Bildrand in die neue Gegend.
 - **Schmatz ist ein Quatschwort.** Der Auftrag nennt bei Rätsel 15 nur Latz als weiteres echtes Wort. Der Spatz bekommt also ein albernes Gesicht.
 - **Muh und Buh** zeigen, wer das ruft: eine muhende Kuh und ein Gespenst.
 - **Ein Plopp zählt als Fehlversuch**, sonst käme bei reinen Plopp-Folgen nie Hilfe.
