@@ -235,6 +235,6 @@ export class LandScreen {
       this.pressed.clear();
       steer();
     });
-    new ResizeObserver(() => this.view?.resize()).observe(this.canvas);
+    new ResizeObserver(() => this.view?.resize()).observe(this.root);
   }
 }

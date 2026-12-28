@@ -40,13 +40,13 @@ export function holdButton(button: HTMLButtonElement, ms: number, onHeld: () => 
     timer = 0;
     button.classList.remove('holding');
   };
-  const press = (): void => {
+  const press = (since: number): void => {
     if (timer) return;
     button.classList.add('holding');
     timer = window.setTimeout(() => {
       release();
       onHeld();
-    }, ms);
+    }, Math.max(0, ms - (performance.now() - since)));
   };
   button.style.setProperty('--hold', `${ms}ms`);
   button.addEventListener('pointerdown', (event) => {
@@ -56,11 +56,12 @@ export function holdButton(button: HTMLButtonElement, ms: number, onHeld: () => 
     } catch {
       // Der Zeiger ist schon wieder weg.
     }
-    press();
+    // Gezählt wird ab dem echten Druck, auch wenn das Gerät gerade beschäftigt war.
+    press(event.timeStamp);
   });
   for (const type of ['pointerup', 'pointercancel', 'blur'] as const) button.addEventListener(type, release);
   button.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') press();
+    if (event.key === 'Enter' || event.key === ' ') press(event.timeStamp);
   });
   button.addEventListener('keyup', release);
 }

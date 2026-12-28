@@ -32,6 +32,8 @@ const STEP_SECONDS = 0.05;
 const FOOTSTEP_SECONDS = 0.3;
 const SLOW_FRAME_SECONDS = 1 / 28;
 const MIN_PIXEL_RATIO = 0.6;
+/** Bis zu dieser Kantenlänge ist die Zeichenfläche quadratisch, damit das Drehen des Geräts hineinpasst. */
+const LARGEST_SQUARE = 1400;
 /** Näher als so liegt der Finger auf Zausel selbst, dann bleibt er stehen. */
 const HOLD_STILL_PX = 34;
 export const JUMP_MS = 750;
@@ -65,6 +67,10 @@ export class LandView {
   private stuck = 0;
   private time = 0;
   private last = 0;
+  /** Größe der Zeichenfläche in CSS-Pixeln. */
+  private surface = { width: 0, height: 0 };
+  /** Anteil der vollen Auflösung, mit dem gezeichnet wird. */
+  private quality = 1;
   /** Gleitender Mittelwert der Dauer eines Bildes. */
   private slowness = 0;
   private frame = 0;
@@ -211,10 +217,11 @@ export class LandView {
   /** Kommt das Gerät nicht mit, zeichnet es gröber: Flüssig laufen ist wichtiger als scharfe Kanten. */
   private keepSmooth(seconds: number): void {
     this.slowness += (seconds - this.slowness) * 0.08;
-    const ratio = this.renderer.getPixelRatio();
-    if (this.slowness < SLOW_FRAME_SECONDS || ratio <= MIN_PIXEL_RATIO) return;
-    this.renderer.setPixelRatio(Math.max(MIN_PIXEL_RATIO, ratio * 0.75));
+    const least = Math.min(1, MIN_PIXEL_RATIO / this.renderer.getPixelRatio());
+    if (this.slowness < SLOW_FRAME_SECONDS || this.quality <= least) return;
+    this.quality = Math.max(least, this.quality * 0.75);
     this.slowness = 0;
+    this.resize();
   }
 
   halt(): void {
@@ -228,10 +235,30 @@ export class LandView {
     if (paused) this.stop();
   }
 
+  /** Der sichtbare Teil der Welt. Die Zeichenfläche selbst ragt darüber hinaus. */
+  private frameBox(): DOMRect {
+    return (this.canvas.parentElement ?? this.canvas).getBoundingClientRect();
+  }
+
+  /** Legt die Zeichenfläche an, groß genug für Hoch- und Querformat. Nur sehr große Bildschirme drehen sich nicht. */
+  private allocate(width: number, height: number): void {
+    const wide = Math.max(width, window.screen.width);
+    const high = Math.max(height, window.screen.height);
+    const side = Math.max(wide, high);
+    this.surface = side <= LARGEST_SQUARE ? { width: side, height: side } : { width: wide, height: high };
+    this.renderer.setSize(this.surface.width, this.surface.height);
+    this.renderer.setScissorTest(true);
+  }
+
   resize(): void {
-    const { clientWidth: width, clientHeight: height } = this.canvas;
+    const { width, height } = this.frameBox();
     if (!width || !height) return;
-    this.renderer.setSize(width, height, false);
+    // Die Zeichenfläche bleibt, wie sie ist: WebKit zeigt sie nach einer Größenänderung womöglich nicht mehr an.
+    // Gezeichnet wird nur in ihre linke untere Ecke, und die wird passend vergrößert.
+    if (width > this.surface.width || height > this.surface.height) this.allocate(width, height);
+    this.renderer.setViewport(0, 0, width * this.quality, height * this.quality);
+    this.renderer.setScissor(0, 0, width * this.quality, height * this.quality);
+    this.canvas.style.transform = `scale(${1 / this.quality})`;
     this.camera.aspect = width / height;
     // Im Hochformat weiter öffnen, damit links und rechts genug zu sehen ist.
     this.camera.fov = width < height ? 66 : 50;
@@ -307,7 +334,7 @@ export class LandView {
     point.y += 1.2;
     point.project(this.camera);
     if (Math.abs(point.x) > 0.95 || Math.abs(point.y) > 0.9 || point.z > 1) return null;
-    const box = this.canvas.getBoundingClientRect();
+    const box = this.frameBox();
     return { x: box.left + ((point.x + 1) / 2) * box.width, y: box.top + ((1 - point.y) / 2) * box.height };
   }
 
@@ -352,7 +379,7 @@ export class LandView {
 
   /** Liegt der Finger rechts von Zausel, läuft er nach rechts, darüber nach hinten: wie an einer unsichtbaren Leine. */
   private towardsFinger(point: { x: number; y: number }): Spot {
-    const box = this.canvas.getBoundingClientRect();
+    const box = this.frameBox();
     const middle = this.ground(this.at);
     middle.y += 0.9;
     middle.project(this.camera);
@@ -475,7 +502,7 @@ export class LandView {
   }
 
   private ray(point: { x: number; y: number }): Raycaster {
-    const box = this.canvas.getBoundingClientRect();
+    const box = this.frameBox();
     const caster = new Raycaster();
     caster.setFromCamera(new Vector2(((point.x - box.left) / box.width) * 2 - 1, 1 - ((point.y - box.top) / box.height) * 2), this.camera);
     return caster;

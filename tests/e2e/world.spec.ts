@@ -25,6 +25,42 @@ test('„Spielen“ führt in die Welt, die Stimme erzählt die Geschichte und e
   await expect.poll(async () => (await spoken(page)).slice(-2), { timeout: 20_000 }).toEqual(['satz-fisch', 'satz-tausch']);
 });
 
+/** Wie viele deutlich verschiedene Farben auf dem Bildschirm wirklich zu sehen sind. */
+async function colors(page: Page): Promise<number> {
+  const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
+  return page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = document.createElement('canvas');
+    canvas.width = 60;
+    canvas.height = 60;
+    const pen = canvas.getContext('2d');
+    if (!pen) throw new Error('Kein Bild');
+    // Ohne die Knopfleiste, die auch über einer leeren Welt zu sehen wäre.
+    pen.drawImage(image, 0, image.height * 0.25, image.width, image.height * 0.7, 0, 0, 60, 60);
+    const { data: pixels } = pen.getImageData(0, 0, 60, 60);
+    const seen = new Set<number>();
+    for (let i = 0; i < pixels.length; i += 4) seen.add((((pixels[i] ?? 0) >> 4) << 8) | (((pixels[i + 1] ?? 0) >> 4) << 4) | ((pixels[i + 2] ?? 0) >> 4));
+    return seen.size;
+  }, picture);
+}
+
+test('die Welt ist wirklich zu sehen, auch nach einer Weile und nach dem Drehen', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 810 });
+  await openGame(page);
+  await openLand(page);
+  await expect.poll(() => colors(page)).toBeGreaterThan(40);
+  // Langsame Geräte zeichnen nach kurzer Zeit gröber.
+  await page.waitForTimeout(4000);
+  expect(await colors(page)).toBeGreaterThan(40);
+  await page.setViewportSize({ width: 810, height: 1080 });
+  await page.waitForTimeout(1000);
+  expect(await colors(page)).toBeGreaterThan(40);
+  await page.setViewportSize({ width: 1080, height: 810 });
+  await page.waitForTimeout(1000);
+  expect(await colors(page)).toBeGreaterThan(40);
+});
+
 test('jede Pfeiltaste steuert in ihre Richtung, Loslassen hält an', async ({ page }) => {
   await openGame(page);
   await openLand(page);

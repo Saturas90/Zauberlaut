@@ -71,7 +71,10 @@ test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', asyn
     if ((i + 1) % 5 === 0) {
       const rest = page.getByRole('region', { name: 'Pause machen?' });
       await expect(rest).toBeVisible();
-      if (i === PUZZLES.length - 1) await expect(rest).toHaveClass(/all-done/);
+      if (i === PUZZLES.length - 1) {
+        await expect(rest).toHaveClass(/all-done/);
+        await expect.poll(() => spoken(page)).toContain('satz-ende');
+      }
       await rest.getByRole('button', { name: 'Weiterspielen' }).click();
     }
     await inLand(page);
@@ -81,7 +84,6 @@ test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', asyn
   await expect(page.getByRole('region', { name: 'Rätsel wählen' })).toBeVisible();
   await expect(page.locator('.node.done')).toHaveCount(15);
   expect((await saved(page)).solved).toHaveLength(15);
-  expect(await spoken(page)).toContain('satz-ende');
   expect(errors).toEqual([]);
 });
 

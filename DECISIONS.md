@@ -39,6 +39,7 @@ Kurz notiert: was entschieden wurde und warum.
 - **three.js** zeichnet die Welt. Der Auftrag wollte die Oberfläche nur aus HTML und SVG, für frei begehbares 3D reicht das nicht. Die Bibliothek wird mitgeliefert, lädt erst nach der Startseite und funktioniert offline.
 - **Alle Modelle entstehen im Code** aus Kugeln, Kästen und Kegeln. Es gibt keine fremden Modelle oder Texturen.
 - **Schwache Geräte** zeichnen die Welt gröber, wenn sie nicht mitkommen. **Ohne WebGL** führt „Spielen“ zur Übersicht.
+- **Die Zeichenfläche der Welt ändert nie ihre Größe.** Das WebKit von Playwright unter Windows zeigte sie danach leer an, etwa nach dem Drehen. Ob ein echtes iPad das auch täte, ist offen. Gezeichnet wird nur in den sichtbaren Teil, und ein Test zählt die Farben auf dem Bildschirm.
 - **Alle Wartezeiten** laufen über eine eigene Uhr, nie über das Ende eines Tons. So läuft das Spiel ohne Ton im selben Takt weiter und hält beim App-Wechsel an.
 - **Eigene Aufnahmen** werden im Spiel auf 0,9 Sekunden gekürzt, damit der Zauber unter drei Sekunden bleibt.
 - **Test-Zugang** `window.zauberlautTest` gibt es nur mit `?test=1`. Er liest nur mit, gespielt wird mit echten Tipps.
