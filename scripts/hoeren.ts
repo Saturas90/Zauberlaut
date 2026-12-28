@@ -9,18 +9,21 @@ interface Measured {
   spitze: number;
   geprueft: boolean;
   gehoert?: string;
+  sicherheit?: number;
 }
 
 const root = new URL('../', import.meta.url);
 const PORT = Number(process.env.PORT ?? 4180);
 const KINDS: Readonly<Record<string, string>> = { laut: 'Laut', reim: 'Reimteil', wort: 'Wort', satz: 'Satz' };
+/** Was die Erkennung nur mit Mühe verstanden hat, gehört ebenfalls nach oben. */
+const isSure = (m: Measured): boolean => m.geprueft && (m.sicherheit ?? 0) >= 0.5;
 const escape = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 function page(): string {
   const report = JSON.parse(readFileSync(new URL('scripts/voice/pruefung.json', root), 'utf8')) as Record<string, Measured>;
   const rows = (checked: boolean): string =>
     Object.entries(report)
-      .filter(([, m]) => m.geprueft === checked)
+      .filter(([, m]) => isSure(m) === checked)
       .map(([name, m]) => {
         const kind = KINDS[name.split('-')[0] ?? ''] ?? '';
         const numbers = `${m.sekunden.toFixed(2)} s · Lautstärke ${m.lautstaerke} · Spitze ${m.spitze}`;
@@ -30,7 +33,7 @@ function page(): string {
   return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Zauberlaut anhören</title>
 <style>body{font:17px system-ui;max-width:820px;margin:24px auto;padding:0 16px;color:#2c1f5e}ul{list-style:none;padding:0}li{display:grid;grid-template-columns:56px 1fr;column-gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #ddd}button{grid-row:span 2;width:52px;height:52px;border:0;border-radius:50%;background:#ffc83d;font-size:20px;cursor:pointer}small{color:#666}.all{width:auto;padding:0 20px;border-radius:26px}</style>
 <h1>Alle Ansagen</h1><p>Die Stimme ist computergeneriert. Laute, Reimteile und Quatschwörter kann keine Spracherkennung prüfen. Bitte hier selbst hineinhören.</p>
-<h2>Ungeprüft <button class="all">Alle nacheinander</button></h2><ul id="offen">${rows(false)}</ul><h2>Von der Spracherkennung verstanden</h2><ul>${rows(true)}</ul>
+<h2>Ungeprüft oder unsicher <button class="all">Alle nacheinander</button></h2><ul id="offen">${rows(false)}</ul><h2>Von der Spracherkennung verstanden</h2><ul>${rows(true)}</ul>
 <script>const audio=new Audio();let queue=[];const play=n=>{audio.src='/voice/'+n+'.mp3';void audio.play();document.querySelector('[data-name="'+n+'"]').scrollIntoView({block:'nearest'})};
 audio.onended=()=>{const n=queue.shift();if(n)setTimeout(()=>play(n),500)};
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.name){queue=[];play(b.dataset.name)}else{queue=[...document.querySelectorAll('#offen [data-name]')].map(x=>x.dataset.name);play(queue.shift())}}</script></html>`;

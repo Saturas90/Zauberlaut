@@ -177,6 +177,43 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
   }
 });
 
+test('auf jedem Knopf und Stein ist das Bild wirklich zu sehen', async ({ page }) => {
+  await seedSave(page, { solved: ['fisch', 'maus'], unlockAll: true });
+  await openGame(page);
+  // Kein sichtbares Bild darf zu einem Strich oder Punkt geschrumpft sein.
+  const shrunken = (): Promise<string[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<SVGSVGElement>('#app svg')]
+        .filter((svg) => svg.closest('[hidden]') === null)
+        .filter((svg) => svg.getBoundingClientRect().width < 14 || svg.getBoundingClientRect().height < 14)
+        .map((svg) => `${svg.parentElement?.className ?? ''} in ${svg.closest('button')?.className ?? ''}`),
+    );
+  for (const [width, height] of [
+    [412, 839],
+    [839, 412],
+    [810, 1080],
+    [1080, 810],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    expect(await shrunken()).toEqual([]);
+    await openMap(page);
+    expect(await shrunken()).toEqual([]);
+    await openPuzzle(page, 'schatz');
+    await stone(page, 'SCH').click();
+    await expect(page.locator('.slot.filled')).toHaveCount(1);
+    expect(await shrunken()).toEqual([]);
+    const pictures = await page.locator('.stones .stone').evaluateAll((stones) => stones.map((s) => s.querySelectorAll('svg').length));
+    expect(pictures).toEqual([2, 2, 2]);
+    await page.getByRole('button', { name: 'Zauberbuch' }).last().click();
+    expect(await shrunken()).toEqual([]);
+    await page.locator('.card').first().click();
+    expect(await shrunken()).toEqual([]);
+    await page.getByRole('button', { name: 'Buch schließen' }).click();
+    await page.getByRole('button', { name: 'Buch schließen' }).click();
+    await page.getByRole('button', { name: 'Startseite' }).click();
+  }
+});
+
 test('auf der Karte ist in jedem Format alles ohne Scrollen zu sehen', async ({ page }) => {
   await openGame(page);
   await openMap(page);

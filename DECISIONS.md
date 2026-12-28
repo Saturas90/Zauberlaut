@@ -34,5 +34,6 @@ Kurz notiert: was entschieden wurde und warum.
 - **Eigene Aufnahmen** werden im Spiel auf 0,9 Sekunden gekürzt, damit der Zauber unter drei Sekunden bleibt.
 - **Test-Zugang** `window.zauberlautTest` gibt es nur mit `?test=1`. Er liest nur mit, gespielt wird mit echten Tipps.
 - **WebKit unter Windows** hat weder WebAudio noch Mikrofon. Die Tests setzen dort einen stillen Ersatz ein. In der CI unter Linux läuft das echte WebAudio von WebKit, nur Mikrofon und Aufnahmegerät sind nachgebildet.
+- **Bilder auf den Steinen** haben eine feste Lage. Mit Höhen in Prozent zeigte WebKit (iPad) leere Steine. Ein Test verlangt jetzt auf jedem Knopf ein sichtbares Bild.
 - **Pages** ließ sich vom Workflow aus nicht einschalten, das hat der Besitzer des Repositorys getan.
 - **Commits** tragen eine neutrale Kennung statt einer privaten Mailadresse, weil das Repository öffentlich ist.
