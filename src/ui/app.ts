@@ -7,18 +7,19 @@ import { AudioEngine } from '../audio/engine';
 import { RecordingStore } from '../audio/recordings';
 import { Sfx } from '../audio/sfx';
 import { Voice } from '../audio/voice';
-import { CHAPTERS, type Puzzle, PUZZLES, puzzlesOf } from '../core/catalog';
-import { endsChapter, isOpen, nextUnsolved, puzzleAfter } from '../core/progress';
+import { CHAPTERS, type Puzzle, puzzleById, PUZZLES, puzzlesOf } from '../core/catalog';
+import { chapterDone, isOpen, nextUnsolved } from '../core/progress';
 import type { Store } from '../store';
 import { BookScreen } from './book';
 import { Clock } from './clock';
 import { el, holdButton, iconButton } from './dom';
+import { LandScreen, type Return } from './land';
 import { animate } from './motion';
 import { ParentsScreen } from './parents';
 import { PuzzleScreen } from './puzzle';
 
 const PARENTS_HOLD_MS = 3000;
-type ScreenName = 'start' | 'map' | 'puzzle' | 'book' | 'parents' | 'rest';
+type ScreenName = 'start' | 'land' | 'map' | 'puzzle' | 'book' | 'parents' | 'rest';
 
 /** Verbindet die Bildschirme miteinander. */
 export class App {
@@ -27,11 +28,13 @@ export class App {
   private readonly sfx = new Sfx(this.engine);
   readonly voice = new Voice(this.engine, new RecordingStore(), this.clock);
   private readonly start: HTMLElement;
+  readonly land: LandScreen;
   private readonly map: HTMLElement;
   private readonly rest: HTMLElement;
   private readonly book: BookScreen;
   private readonly parents: ParentsScreen;
   private readonly hud: HTMLElement;
+  private readonly backButton: HTMLButtonElement;
   private readonly mapButton: HTMLButtonElement;
   private readonly bookButton: HTMLButtonElement;
   private readonly muteButton: HTMLButtonElement;
@@ -39,14 +42,20 @@ export class App {
   private current: ScreenName = 'start';
   private beforeBook: ScreenName = 'start';
   private sleeping: Animation[] = [];
+  /** Aus diesem Rätsel springt Zausel beim nächsten Mal zurück in die Welt. */
+  private back: Return | null = null;
 
   constructor(
     private readonly store: Store,
     private readonly root: HTMLElement,
   ) {
+    this.backButton = iconButton('home', 'Startseite', 'round hud-back', () => {
+      this.sfx.tap();
+      this.goBack();
+    });
     this.mapButton = iconButton('map', 'Alle Rätsel', 'round hud-map', () => {
       this.sfx.tap();
-      this.show(this.current === 'map' ? 'start' : 'map');
+      this.show('map');
     });
     this.bookButton = iconButton('book', 'Zauberbuch', 'round hud-book', () => {
       this.sfx.tap();
@@ -57,43 +66,74 @@ export class App {
       this.applyMute();
       this.sfx.tap();
     });
-    this.hud = el('nav', { class: 'hud' }, [this.mapButton, el('span', { class: 'gap' }), this.muteButton, this.bookButton]);
+    this.hud = el('nav', { class: 'hud' }, [this.backButton, el('span', { class: 'gap' }), this.mapButton, this.muteButton, this.bookButton]);
     this.start = this.buildStart();
+    this.land = new LandScreen({
+      voice: this.voice,
+      sfx: this.sfx,
+      clock: this.clock,
+      solved: () => store.solved,
+      onEnter: (id) => this.openPuzzle(puzzleById(id)),
+      onUnavailable: () => this.show('map'),
+    });
     this.map = el('section', { class: 'screen map', attrs: { 'aria-label': 'Rätsel wählen' } });
     this.rest = el('section', { class: 'screen rest', attrs: { 'aria-label': 'Pause machen?' } });
     this.book = new BookScreen({ voice: this.voice, sfx: this.sfx, solved: () => store.solved, onClose: () => this.show(this.beforeBook) });
     this.parents = new ParentsScreen({ store, voice: this.voice, onClose: () => this.show('start') });
-    root.append(this.start, this.map, this.rest, this.book.root, this.parents.root, this.hud);
+    root.append(this.start, this.land.root, this.map, this.rest, this.book.root, this.parents.root, this.hud);
 
     this.applyMute();
     void this.voice.load();
     this.listen();
     this.show('start');
+    // Während das Kind die Startseite ansieht, lädt schon die Welt.
+    void this.land.load();
   }
 
   show(name: ScreenName): void {
     this.voice.stop();
-    if (name === 'book' && this.current !== 'book') this.beforeBook = this.current === 'puzzle' ? 'map' : this.current;
+    if (name === 'book' && this.current !== 'book') this.beforeBook = this.current === 'puzzle' ? this.outside : this.current;
     if (name !== 'puzzle') this.closePuzzle();
     this.current = name;
+    if (name === 'land') {
+      const from = this.back;
+      this.back = null;
+      this.land.root.hidden = false;
+      void this.land.open(from);
+    } else this.land.close();
     if (name === 'map') this.fillMap();
     if (name === 'book') this.book.open();
     if (name === 'parents') this.parents.open();
     this.start.hidden = name !== 'start';
+    this.land.root.hidden = name !== 'land';
     this.map.hidden = name !== 'map';
     this.rest.hidden = name !== 'rest';
     this.book.root.hidden = name !== 'book';
     this.parents.root.hidden = name !== 'parents';
     this.hud.hidden = name === 'start' || name === 'book' || name === 'parents' || name === 'rest';
-    const icon = name === 'map' ? 'home' : 'map';
-    this.mapButton.innerHTML = svgInline(ICONS[icon]);
-    this.mapButton.setAttribute('aria-label', name === 'map' ? 'Startseite' : 'Alle Rätsel');
+    const home = this.behind(name) === 'start';
+    this.backButton.innerHTML = svgInline(ICONS[home ? 'home' : 'next']);
+    this.backButton.classList.toggle('prev', !home);
+    this.backButton.setAttribute('aria-label', home ? 'Startseite' : 'Zurück');
+    this.mapButton.hidden = name !== 'land';
     this.root.dataset.screen = name;
   }
 
-  /** Mit `walk` läuft Zausel von der eben gelösten Stelle hierher, sonst kommt er vom Bildrand. */
-  openPuzzle(puzzle: Puzzle, walk = false): void {
-    const from = walk ? (this.puzzle?.leave() ?? null) : null;
+  /** Dort kommt man aus einem Rätsel heraus: in der Welt, ohne 3D in der Übersicht. */
+  private get outside(): ScreenName {
+    return this.land.available ? 'land' : 'map';
+  }
+
+  private behind(name: ScreenName): ScreenName {
+    if (name === 'puzzle') return this.outside;
+    return name === 'map' && this.land.available ? 'land' : 'start';
+  }
+
+  private goBack(): void {
+    this.show(this.behind(this.current));
+  }
+
+  openPuzzle(puzzle: Puzzle): void {
     this.closePuzzle();
     this.show('puzzle');
     const screen = new PuzzleScreen({
@@ -103,12 +143,16 @@ export class App {
       sfx: this.sfx,
       clock: this.clock,
       bookButton: this.bookButton,
-      onSolved: () => this.store.markSolved(puzzle.id),
+      onSolved: () => {
+        this.back = { id: puzzle.id, fresh: this.back?.fresh === true || !this.store.solved.includes(puzzle.id) };
+        this.store.markSolved(puzzle.id);
+      },
       onNext: () => this.afterPuzzle(puzzle),
     });
     this.puzzle = screen;
+    this.back = { id: puzzle.id, fresh: false };
     this.root.insertBefore(screen.root, this.hud);
-    void screen.start(from);
+    void screen.start();
   }
 
   private closePuzzle(): void {
@@ -118,25 +162,19 @@ export class App {
 
   private afterPuzzle(puzzle: Puzzle): void {
     this.sfx.tap();
-    if (endsChapter(puzzle)) { this.showRest(puzzle); return; }
-    const next = puzzleAfter(puzzle);
-    if (next && isOpen(next, this.store.solved, this.store.unlockAll)) this.openPuzzle(next, true);
-    else this.show('map');
+    if (this.back?.fresh && chapterDone(puzzle, this.store.solved)) this.showRest();
+    else this.show(this.outside);
   }
 
   /** Nach jedem Kapitel schlägt Zausel eine Pause vor. Ist alles gelöst, freut er sich vorher. */
-  private showRest(puzzle: Puzzle): void {
+  private showRest(): void {
     const allDone = nextUnsolved(this.store.solved) === null;
-    const next = puzzleAfter(puzzle);
     this.show('rest');
     this.rest.classList.toggle('all-done', allDone);
     const sleep = el('button', { class: 'btn big', svg: svgInline(ICONS.moon), attrs: { type: 'button', 'aria-label': 'Pause machen' } });
     sleep.addEventListener('click', () => this.show('start'));
     const more = el('button', { class: 'btn big accent', svg: svgInline(ICONS.play), attrs: { type: 'button', 'aria-label': 'Weiterspielen' } });
-    more.addEventListener('click', () => {
-      if (next && !this.store.solved.includes(next.id)) this.openPuzzle(next);
-      else this.show('map');
-    });
+    more.addEventListener('click', () => this.show(this.outside));
     const figure = el('div', { class: 'figure', svg: svgInline(allDone ? ZAUSEL_HAPPY : ZAUSEL_SLEEPY) });
     this.rest.replaceChildren(figure, el('div', { class: 'row' }, [sleep, more]));
     void (async () => {
@@ -160,9 +198,7 @@ export class App {
     const play = el('button', { class: 'btn big accent play-btn', svg: svgInline(ICONS.play), attrs: { type: 'button', 'aria-label': 'Spielen' } });
     play.addEventListener('click', () => {
       this.sfx.tap();
-      const next = nextUnsolved(this.store.solved);
-      if (next) this.openPuzzle(next);
-      else this.show('map');
+      this.show(this.outside);
     });
     const book = iconButton('book', 'Zauberbuch', 'mid', () => {
       this.sfx.tap();
@@ -254,6 +290,7 @@ export class App {
     this.sleeping = document.getAnimations().filter((a) => a.playState === 'running');
     for (const animation of this.sleeping) animation.pause();
     this.parents.stopRecording();
+    this.land.setPaused(true);
     this.engine.suspend();
   }
 
@@ -263,5 +300,6 @@ export class App {
     for (const animation of this.sleeping) if (animation.playState === 'paused') animation.play();
     this.sleeping = [];
     this.clock.resume();
+    this.land.setPaused(false);
   }
 }

@@ -53,6 +53,10 @@ export class Sfx {
     this.play({ from: 180, to: 420, length: 0.16, type: 'triangle', volume: 0.2 }, { at: 0.16, from: 420, to: 240, length: 0.14, type: 'triangle', volume: 0.17 }, { at: 0.3, from: 240, to: 340, length: 0.14, type: 'triangle', volume: 0.12 });
   }
 
+  hop(): void {
+    this.play({ from: 260, to: 900, length: 0.3, volume: 0.16 }, { at: 0.42, from: 900, to: 380, length: 0.26, volume: 0.1 });
+  }
+
   step(): void {
     this.play({ from: 170, to: 120, length: 0.05, volume: 0.07 });
   }

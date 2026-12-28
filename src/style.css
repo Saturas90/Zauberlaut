@@ -371,7 +371,78 @@ button:focus-visible {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
-/* Zausel und der Weg, auf dem er läuft */
+/* --- Zauberwelt ------------------------------------------------------------- */
+
+.land {
+  padding: 0;
+  background: #aee0ff;
+}
+
+.land canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.land.loading canvas {
+  visibility: hidden;
+}
+
+.land .waiting {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  translate: -50% -50%;
+  animation: bob 1s ease-in-out infinite;
+}
+
+.jump {
+  --size: clamp(104px, 24vmin, 150px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 22px);
+  translate: -50% 0;
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+/* Gelöste Rätsel gehen noch einmal, locken aber nicht mehr. */
+.jump:not(.accent) {
+  --size: clamp(84px, 17vmin, 112px);
+  animation: none;
+}
+
+.jump > svg {
+  width: 66%;
+  height: 66%;
+}
+
+/* Im niedrigen Querformat stünde der Knopf sonst vor Zausel. */
+@media (max-height: 560px) {
+  .jump {
+    left: auto;
+    right: calc(var(--safe-r) + 26px);
+    translate: none;
+  }
+}
+
+/* Beim Hineinspringen geht das Bild kreisförmig auf. Nicht in der Welt: Dort gingen Tipper am Rand verloren. */
+.puzzle {
+  animation: iris 0.45s ease-out;
+}
+
+@keyframes iris {
+  from {
+    clip-path: circle(4% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+/* --- Rätsel: Zausel und der Weg vor der Szene ------------------------------- */
 .puzzle {
   --walker: clamp(88px, 24vmin, 190px);
   --ground: calc(var(--walker) * 0.36);
@@ -392,48 +463,23 @@ button:focus-visible {
   background: #aee0ff;
 }
 
-.strip {
-  position: absolute;
-  inset: 0;
-}
-
-/* Jede Stelle ragt links und rechts über den Bildschirm hinaus, damit sie mit der nächsten verschmilzt. */
 .stage {
   position: absolute;
-  inset: 0 -32cqw;
+  inset: 0;
   display: grid;
   place-items: center;
   padding-bottom: var(--below);
   overflow: hidden;
 }
 
-.stage.behind {
-  left: -157cqw;
-  right: 93cqw;
-}
-
-.stage.ahead {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 36cqw);
-  mask-image: linear-gradient(to right, transparent, #000 36cqw);
-}
-
 .path {
   position: absolute;
   z-index: 2;
-  left: -160cqw;
-  right: -35cqw;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: var(--ground);
   background: repeat-x 0 0 / auto 100%;
-  pointer-events: none;
-}
-
-.whirlwind {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  top: 22%;
-  width: calc(var(--walker) * 0.9);
   pointer-events: none;
 }
 
@@ -643,24 +689,12 @@ button:focus-visible {
   overflow: visible;
 }
 
-.guide.walking > svg {
-  animation: stride 0.64s ease-in-out infinite;
-}
-
-.walking .foot {
-  animation: foot 0.64s ease-in-out infinite;
-}
-
-.walking .foot.other {
-  animation-delay: -0.32s;
-}
-
-.puzzle[data-walking] .guide .badge,
-.puzzle[data-walking] .play {
+.puzzle[data-arriving] .guide .badge,
+.puzzle[data-arriving] .play {
   visibility: hidden;
 }
 
-.puzzle[data-walking] .thing {
+.puzzle[data-arriving] .thing {
   pointer-events: none;
 }
 
@@ -1110,14 +1144,12 @@ button:focus-visible {
 @keyframes ready { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 @keyframes appear { from { scale: 0; } to { scale: 1; } }
-@keyframes stride { 0%, 50%, 100% { transform: translateY(0) rotate(-3deg); } 25% { transform: translateY(-5%) rotate(3deg); } 75% { transform: translateY(-5%) rotate(-1deg); } }
-@keyframes foot { 0%, 100% { transform: translate(-9px, 0); } 35% { transform: translate(4px, -11px); } 60% { transform: translate(10px, 0); } }
 @keyframes orbit { 0%, 100% { transform: translateX(-7%) rotate(-9deg); } 50% { transform: translateX(7%) rotate(9deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide.walking > svg,
-  .foot,
   .here,
+  .jump,
+  .waiting,
   .layer,
   .figure,
   .wind,

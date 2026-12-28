@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { CHAPTERS, PUZZLES, puzzlesOf, solutionOf, type Stone } from '../../src/core/catalog';
-import { cast, openGame, openMap, openPuzzle, phase, seedSave, shown, test } from './helpers';
+import { backToMap, cast, inLand, jumpIn, openGame, openLand, openMap, openPuzzle, phase, seedSave, shown, test, walkTo } from './helpers';
 
 /** Bilder für die Sichtprüfung. Sie landen in screenshots/ und werden angesehen, nicht verglichen. */
 const SIZES = {
@@ -39,7 +39,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
         await phase(page, 'solved');
         await page.waitForTimeout(1900);
         await shot(page, size, `${name}-3`);
-        await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+        await backToMap(page);
       }
       expect(errors).toEqual([]);
     });
@@ -47,7 +47,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
 
   test(`Bilder ${size}, übrige Bildschirme`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await seedSave(page, { unlockAll: true, solved: PUZZLES.slice(0, 7).map((p) => p.id) });
+    await seedSave(page, { unlockAll: true, solved: PUZZLES.filter((p, i) => i < 7 || (p.chapter === 3 && p.id !== 'schatz')).map((p) => p.id) });
     const errors = await openGame(page);
     await shot(page, size, '01-start');
     await page.getByRole('button', { name: 'Zauberbuch' }).first().click();
@@ -56,18 +56,25 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     await shot(page, size, '03-buchseite');
     await page.getByRole('button', { name: 'Buch schließen' }).click();
     await page.getByRole('button', { name: 'Buch schließen' }).click();
-    await openMap(page);
+    await openLand(page);
+    await page.waitForTimeout(700);
+    await shot(page, size, '04-welt-start');
+    await page.getByRole('button', { name: 'Alle Rätsel' }).click();
     await shot(page, size, '04-karte');
     await openPuzzle(page, 'kopf');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await cast(page, ['K']);
     await phase(page, 'solved');
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-    await page.waitForTimeout(1600);
-    await shot(page, size, '05-unterwegs');
-    await page.getByRole('button', { name: 'Alle Rätsel' }).click();
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openPuzzle(page, 'schatz');
+    await inLand(page);
+    await page.waitForTimeout(2500);
+    await shot(page, size, '05-welt-verwandelt');
+    await walkTo(page, 'maus');
+    await page.waitForTimeout(700);
+    await shot(page, size, '06-welt-dorf');
+    await walkTo(page, 'schatz');
+    await page.waitForTimeout(700);
+    await shot(page, size, '07-welt-berg');
+    await jumpIn(page, 'schatz');
     for (const stones of [['L'], ['M'], ['SCH', 'M'], ['L', 'M']] as Stone[][]) {
       await cast(page, stones);
       await phase(page, 'ready');

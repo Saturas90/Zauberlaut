@@ -7,9 +7,11 @@
 - [x] M5 Elternbereich und Offline
 - [x] M6 Bildertest, Sichtprüfung, README
 - [x] Laufwelt: Zausel läuft von Stelle zu Stelle
+- [x] 3D-Welt: Das Kind steuert Zausel selbst und springt in die Rätsel
 
 ## Das kann nur ein Mensch prüfen
 
 - Wie Laute, Reimteile und Quatschwörter klingen, dazu „Buh“: `npm run hoeren`, Ungeprüftes steht oben
 - Ton, Installation, Offline-Start und Mikrofon auf einem echten iPad und Android-Gerät
+- Ob die 3D-Welt auf einem echten, älteren Handy oder iPad flüssig läuft
 - Ob ein Kind ohne Erklärung versteht, was zu tun ist

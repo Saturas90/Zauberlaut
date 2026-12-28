@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { puzzleById, PUZZLES } from '../../src/core/catalog';
-import { endsChapter, isOpen, nextUnsolved, puzzleAfter } from '../../src/core/progress';
+import { chapterDone, isOpen, nextUnsolved, puzzleAfter } from '../../src/core/progress';
 import { IDLE_HELP_MS, Round } from '../../src/core/round';
 
 const miss = (round: Round, stone: 'M' | 'K' | 'L' = 'M'): ReturnType<Round['finish']> => {
@@ -127,7 +127,12 @@ test('Freischalten: der Reihe nach im Kapitel, das erste ist immer offen', () =>
 });
 
 test('Reihenfolge und Kapitelende', () => {
-  expect(PUZZLES.filter(endsChapter).map((p) => p.id)).toEqual(['turm', 'schuh', 'schatz']);
+  // Der Reihe nach gelöst, endet ein Kapitel mit seinem letzten Rätsel.
+  const inOrder = PUZZLES.filter((p, i) => chapterDone(p, PUZZLES.slice(0, i + 1).map((q) => q.id)));
+  expect(inOrder.map((p) => p.id)).toEqual(['turm', 'schuh', 'schatz']);
+  // Kreuz und quer gelöst, endet es mit dem, das noch gefehlt hat.
+  expect(chapterDone(puzzleById('fisch'), ['sonne', 'nase', 'rose', 'turm'])).toBe(false);
+  expect(chapterDone(puzzleById('fisch'), ['sonne', 'nase', 'rose', 'turm', 'fisch'])).toBe(true);
   expect(puzzleAfter(puzzleById('turm'))?.id).toBe('maus');
   expect(puzzleAfter(puzzleById('schatz'))).toBeNull();
   expect(nextUnsolved(['fisch'])?.id).toBe('sonne');

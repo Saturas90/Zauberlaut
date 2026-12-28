@@ -77,7 +77,7 @@ describe('Ansagen', () => {
       clip('laut', puzzle.onset);
       for (const stone of puzzle.stones) clip('laut', stone);
     }
-    for (const name of ['anfang', 'tausch', 'pause', 'ende']) clip('satz', name);
+    for (const name of ['anfang', 'laufen', 'sprung', 'tausch', 'pause', 'ende']) clip('satz', name);
   });
 
   it('der Satz nennt das falsche Ding und verrät das gesuchte Wort nie', () => {

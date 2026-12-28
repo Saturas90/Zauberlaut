@@ -12,6 +12,12 @@ if (new URLSearchParams(window.location.search).get('test') === '1') {
     spoken: () => [...app.voice.log],
     lastCastMs: () => app.puzzle?.lastCastMs ?? 0,
     paused: () => app.clock.paused,
+    land: () => {
+      const { view, reached } = app.land;
+      return view && { ...view.spot, reached };
+    },
+    landSpot: (id) => app.land.view?.onScreen(id) ?? null,
+    landShows: (id) => app.land.view?.shows(id) ?? null,
   };
 }
 

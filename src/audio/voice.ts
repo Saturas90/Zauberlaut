@@ -69,11 +69,11 @@ export class Voice {
 
   /**
    * Spielt eine Ansage und wartet, bis sie vorbei ist. Ergibt false, wenn
-   * inzwischen eine andere begonnen hat oder gestoppt wurde.
+   * inzwischen eine andere begonnen hat oder gestoppt wurde. `patienceMs` ist die längste Wartezeit auf die Datei.
    */
-  async say(kind: ClipKind, text: string): Promise<boolean> {
+  async say(kind: ClipKind, text: string, patienceMs = LOAD_LIMIT_MS): Promise<boolean> {
     const turn = this.begin();
-    const loaded = await Promise.race([this.buffer(kind, text).catch(() => null), this.clock.wait(LOAD_LIMIT_MS).then(() => null)]);
+    const loaded = await Promise.race([this.buffer(kind, text).catch(() => null), this.clock.wait(patienceMs).then(() => null)]);
     if (turn !== this.turn) return false;
     const name = clipName(kind, text);
     const seconds = loaded ? this.start(loaded.buffer, loaded.own) : 0;

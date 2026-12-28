@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { type Puzzle, PUZZLES, type Stone } from '../../src/core/catalog';
+import { frontOf } from '../../src/core/land';
 
 export const STORAGE_KEY = 'zauberlaut';
 
@@ -74,18 +75,83 @@ export async function openGame(page: Page): Promise<string[]> {
   return errors;
 }
 
-export async function openMap(page: Page): Promise<void> {
+export const land = (page: Page) => page.getByRole('region', { name: 'Zauberwelt' });
+const mapOf = (page: Page) => page.getByRole('region', { name: 'Rätsel wählen' });
+
+/** „Spielen“ führt in die begehbare Welt. */
+export async function openLand(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Spielen', exact: true }).click();
-  // „Spielen“ führt an die nächste offene Stelle der Welt. Nur wenn alles gelöst ist, kommt gleich die Übersicht.
-  const map = page.getByRole('region', { name: 'Rätsel wählen' });
-  await expect(map.or(screen(page))).toBeVisible();
-  if (!(await map.isVisible())) await page.getByRole('button', { name: 'Alle Rätsel' }).click();
-  await expect(map).toBeVisible();
+  await inLand(page);
 }
 
-/** Wartet, bis Zausel an der Stelle angekommen ist. */
+export async function inLand(page: Page): Promise<void> {
+  await expect(land(page)).toBeVisible();
+  await page.waitForFunction(() => window.zauberlautTest?.land());
+}
+
+export async function openMap(page: Page): Promise<void> {
+  await openLand(page);
+  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await expect(mapOf(page)).toBeVisible();
+}
+
+/** Aus einem Rätsel hinaus in die Welt und von dort in die Übersicht. */
+export async function backToMap(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await inLand(page);
+  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await expect(mapOf(page)).toBeVisible();
+}
+
+/** Aus der Übersicht über die Welt zur Startseite. */
+export async function goHome(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await inLand(page);
+  await page.getByRole('button', { name: 'Startseite' }).click();
+}
+
+/** Läuft mit den Pfeiltasten durch die Welt, bis Zausel vor dem Rätsel steht. */
+export async function walkTo(page: Page, id: string): Promise<void> {
+  await page.evaluate(
+    ([wanted, goal]) =>
+      new Promise<void>((resolve) => {
+        const held = new Set<string>();
+        const hold = (code: string, on: boolean): void => {
+          if (held.has(code) === on) return;
+          if (on) held.add(code);
+          else held.delete(code);
+          window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: code }));
+        };
+        const steer = (): void => {
+          const at = window.zauberlautTest?.land();
+          const there = at?.reached === wanted;
+          const x = at && !there ? goal.x - at.x : 0;
+          const z = at && !there ? goal.z - at.z : 0;
+          hold('ArrowRight', x > 0.6);
+          hold('ArrowLeft', x < -0.6);
+          hold('ArrowDown', z > 0.6);
+          hold('ArrowUp', z < -0.6);
+          if (there) resolve();
+          else requestAnimationFrame(steer);
+        };
+        steer();
+      }),
+    [id, frontOf(id)] as const,
+  );
+}
+
+/** Springt in das Rätsel, vor dem Zausel steht. */
+export async function jumpIn(page: Page, id: string): Promise<void> {
+  // Der Knopf pulsiert. Ohne `force` wartet Playwright vergeblich, bis er stillsteht.
+  await page.getByRole('button', { name: 'Hineinspringen' }).click({ force: true });
+  await expect(screen(page)).toHaveAttribute('data-puzzle', id);
+  await arrived(page);
+  await phase(page, 'ready');
+}
+
+/** Wartet, bis Zausel in der Szene gelandet ist. */
 export async function arrived(page: Page): Promise<void> {
-  await expect(screen(page)).not.toHaveAttribute('data-walking');
+  await expect(screen(page)).not.toHaveAttribute('data-arriving');
 }
 
 export async function openPuzzle(page: Page, id: string): Promise<void> {

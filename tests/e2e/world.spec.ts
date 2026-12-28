@@ -1,96 +1,183 @@
-import { expect } from '@playwright/test';
-import { arrived, cast, openGame, openMap, openPuzzle, phase, screen, seedSave, spoken, stone, test, thing } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { distance, START } from '../../src/core/land';
+import { arrived, cast, inLand, jumpIn, land, openGame, openLand, phase, screen, seedSave, spoken, test, walkTo } from './helpers';
 
 // Hier geht es um das Laufen selbst, also mit voller Bewegung.
 test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-const play = { name: 'Spielen', exact: true };
-const onward = { name: 'Weiter', exact: true };
+const zausel = async (page: Page): Promise<{ x: number; z: number; reached: string | null }> => {
+  const at = await page.evaluate(() => window.zauberlautTest?.land());
+  if (!at) throw new Error('Die Welt ist nicht da');
+  return at;
+};
+const jumpButton = (page: Page) => page.getByRole('button', { name: 'Hineinspringen' });
+const size = (page: Page): { width: number; height: number } => page.viewportSize() ?? { width: 800, height: 600 };
 
-test('„Spielen“ führt in die Welt, und beim ersten Mal erzählt die Stimme die Geschichte', async ({ page }) => {
+test('„Spielen“ führt in die Welt, die Stimme erzählt die Geschichte und erklärt das Laufen', async ({ page }) => {
   await openGame(page);
-  await page.getByRole('button', play).click();
-  await expect(screen(page)).toHaveAttribute('data-puzzle', 'fisch');
-  await expect(page.locator('.guide')).toHaveClass(/walking/);
-  await arrived(page);
-  await expect(page.locator('.guide')).not.toHaveClass(/walking/);
-  await expect.poll(async () => (await spoken(page)).filter((name) => name.startsWith('satz-')), { timeout: 20_000 }).toEqual(['satz-anfang', 'satz-fisch', 'satz-tausch']);
+  await openLand(page);
+  await expect.poll(() => spoken(page), { timeout: 25_000 }).toEqual(['satz-anfang', 'satz-laufen']);
+  expect(await zausel(page)).toEqual({ ...START, reached: null });
+  await expect(jumpButton(page)).toBeHidden();
+  await walkTo(page, 'fisch');
+  await expect.poll(async () => (await spoken(page)).at(-1)).toBe('satz-sprung');
+  await jumpIn(page, 'fisch');
+  await expect.poll(async () => (await spoken(page)).slice(-2), { timeout: 20_000 }).toEqual(['satz-fisch', 'satz-tausch']);
 });
 
-test('nach dem Lösen läuft Zausel zur nächsten Stelle, und die Welt zieht vorbei', async ({ page }) => {
-  await seedSave(page, { solved: ['fisch', 'sonne'] });
+test('jede Pfeiltaste steuert in ihre Richtung, Loslassen hält an', async ({ page }) => {
+  await openGame(page);
+  await openLand(page);
+  for (const [key, axis, sign] of [
+    ['ArrowLeft', 'x', -1],
+    ['ArrowRight', 'x', 1],
+    ['ArrowUp', 'z', -1],
+    ['ArrowDown', 'z', 1],
+    ['a', 'x', -1],
+    ['w', 'z', -1],
+  ] as const) {
+    const before = await zausel(page);
+    await page.keyboard.down(key);
+    await expect.poll(async () => ((await zausel(page))[axis] - before[axis]) * sign, { message: key }).toBeGreaterThan(1);
+    await page.keyboard.up(key);
+  }
+  await page.waitForTimeout(200);
+  const still = await zausel(page);
+  await page.waitForTimeout(400);
+  expect(await zausel(page)).toEqual(still);
+});
+
+test('ein Tipp auf den Boden schickt Zausel dorthin', async ({ page }) => {
+  await openGame(page);
+  await openLand(page);
+  const { width, height } = size(page);
+  await page.mouse.click(width * 0.75, height * 0.7);
+  await expect.poll(async () => (await zausel(page)).x).toBeGreaterThan(START.x + 1.5);
+  await expect(async () => {
+    const before = await zausel(page);
+    await page.waitForTimeout(400);
+    expect(await zausel(page)).toEqual(before);
+  }).toPass();
+});
+
+test('dem liegenden Finger läuft Zausel nach, bis er losgelassen wird', async ({ page }) => {
+  await openGame(page);
+  await openLand(page);
+  const { width, height } = size(page);
+  await page.mouse.move(width * 0.1, height * 0.7);
+  await page.mouse.down();
+  await expect.poll(async () => (await zausel(page)).x).toBeLessThan(START.x - 6);
+  await page.mouse.move(width * 0.9, height * 0.7);
+  const turned = await zausel(page);
+  await expect.poll(async () => (await zausel(page)).x).toBeGreaterThan(turned.x + 3);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const still = await zausel(page);
+  await page.waitForTimeout(400);
+  expect(await zausel(page)).toEqual(still);
+  await expect(screen(page)).toHaveCount(0);
+});
+
+test('auf ein Rätsel getippt: hinlaufen, hineinspringen, lösen, verwandelt zurück in der Welt', async ({ page }) => {
   const errors = await openGame(page);
-  await page.getByRole('button', play).click();
-  await expect(screen(page)).toHaveAttribute('data-puzzle', 'nase');
-  await cast(page, ['N']);
-  await phase(page, 'solved');
-  await page.getByRole('button', onward).click();
-
-  await expect(screen(page)).toHaveAttribute('data-puzzle', 'rose');
-  await expect(screen(page)).toHaveAttribute('data-walking');
-  // Unterwegs sind die gelöste und die nächste Stelle nebeneinander zu sehen.
-  await expect(page.locator('.stage')).toHaveCount(2);
-  await expect(page.locator('.stage.behind')).toHaveAttribute('data-shows', 'Nase');
-  const left = (): Promise<number> => page.locator('.stage.ahead').evaluate((stage) => stage.getBoundingClientRect().left);
-  const before = await left();
-  await page.waitForTimeout(900);
-  expect(await left()).toBeLessThan(before - 40);
-
+  await openLand(page);
+  const { width, height } = size(page);
+  // Nach links laufen, bis der Teich im Bild ist.
+  await page.mouse.move(width * 0.1, height * 0.7);
+  await page.mouse.down();
+  await page.waitForFunction(() => window.zauberlautTest?.landSpot('fisch'));
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  const pond = await page.evaluate(() => window.zauberlautTest?.landSpot('fisch'));
+  if (!pond) throw new Error('Der Teich ist nicht im Bild');
+  await page.mouse.click(pond.x, pond.y);
+  await expect(screen(page)).toHaveAttribute('data-puzzle', 'fisch');
   await arrived(page);
-  await expect(page.locator('.stage')).toHaveCount(1);
-  // Angekommen steht das falsche Ding in der Mitte des Bildschirms.
-  const box = await page.locator('.square').boundingBox();
-  const width = page.viewportSize()?.width ?? 0;
-  expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - width / 2)).toBeLessThan(3);
-  await cast(page, ['R']);
+  await cast(page, ['F']);
   await phase(page, 'solved');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await inLand(page);
+  await expect.poll(() => page.evaluate(() => window.zauberlautTest?.landShows('fisch'))).toBe('after');
+  expect(await page.evaluate(() => window.zauberlautTest?.landShows('sonne'))).toBe('before');
+  // Von dort geht es gleich weiter, auch kreuz und quer.
+  await expect.poll(async () => (await zausel(page)).reached).toBe('fisch');
+  await walkTo(page, 'turm');
+  await jumpIn(page, 'turm');
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await expect.poll(async () => (await zausel(page)).reached).toBe('turm');
+  expect(await page.evaluate(() => window.zauberlautTest?.landShows('turm'))).toBe('before');
   expect(errors).toEqual([]);
 });
 
-test('Tippen unterwegs stört nicht, und man kann jederzeit umkehren', async ({ page }) => {
-  await seedSave(page, { unlockAll: true });
+test('mit der Leertaste springt Zausel hinein', async ({ page }) => {
+  await openGame(page);
+  await openLand(page);
+  await walkTo(page, 'maus');
+  await page.keyboard.press('Space');
+  await expect(screen(page)).toHaveAttribute('data-puzzle', 'maus');
+});
+
+test('wildes Tippen in der Welt bringt nichts durcheinander', async ({ page }) => {
   const errors = await openGame(page);
-  await openMap(page);
-  await openPuzzle(page, 'maus');
+  await openLand(page);
+  const { width, height } = size(page);
+  for (let i = 0; i < 40; i++) await page.mouse.click(width * (0.1 + 0.8 * ((i * 0.37) % 1)), height * (0.25 + 0.7 * ((i * 0.61) % 1)));
+  // Vielleicht ist er dabei in ein Rätsel gesprungen. Dann geht es von dort zurück.
+  await page.waitForTimeout(1500);
+  if ((await screen(page).count()) > 0) await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await inLand(page);
+  await walkTo(page, 'maus');
+  await jumpIn(page, 'maus');
   await cast(page, ['M']);
   await phase(page, 'solved');
-  await page.getByRole('button', onward).click();
-  const { width, height } = page.viewportSize() ?? { width: 800, height: 600 };
-  for (let i = 1; i < 12; i++) await page.mouse.click((width * i) / 12, height * (i % 2 ? 0.45 : 0.92));
-  await arrived(page);
-  await expect(page.locator('.stone[aria-pressed="true"]')).toHaveCount(0);
-  await cast(page, ['W']);
-  await phase(page, 'solved');
-  await page.getByRole('button', onward).click();
-  await expect(screen(page)).toHaveAttribute('data-walking');
-  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
-  await expect(page.locator('.stage')).toHaveCount(0);
-  await openPuzzle(page, 'fisch');
-  await stone(page, 'F').click();
-  await thing(page).click();
-  await phase(page, 'solved');
   expect(errors).toEqual([]);
 });
 
-test('beim App-Wechsel bleibt Zausel unterwegs stehen', async ({ page }) => {
+test('beim App-Wechsel bleibt Zausel stehen', async ({ page }) => {
   await openGame(page);
-  await page.getByRole('button', play).click();
+  await openLand(page);
   const hide = (hidden: boolean): Promise<void> =>
     page.evaluate((value) => {
       Object.defineProperty(document, 'hidden', { value, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     }, hidden);
+  const { width, height } = size(page);
+  await page.mouse.click(width * 0.85, height * 0.6);
+  await expect.poll(async () => distance(await zausel(page), START)).toBeGreaterThan(0.5);
   await hide(true);
-  await page.waitForTimeout(3000);
-  await expect(screen(page)).toHaveAttribute('data-walking');
+  const still = await zausel(page);
+  await page.waitForTimeout(800);
+  expect(await zausel(page)).toEqual(still);
   await hide(false);
-  await arrived(page);
+  await walkTo(page, 'maus');
 });
 
-test('die Übersicht zeigt, wo Zausel steht', async ({ page }) => {
+test('ohne 3D führt „Spielen“ zur Übersicht, und alles bleibt spielbar', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  const errors = await openGame(page);
+  await page.getByRole('button', { name: 'Spielen', exact: true }).click();
+  const map = page.getByRole('region', { name: 'Rätsel wählen' });
+  await expect(map).toBeVisible();
+  await expect(land(page)).toBeHidden();
+  await page.locator('[data-open="fisch"]').click();
+  await arrived(page);
+  await cast(page, ['F']);
+  await phase(page, 'solved');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(map).toBeVisible();
+  await expect(page.locator('[data-open="sonne"]')).not.toHaveClass(/locked/);
+  await page.getByRole('button', { name: 'Startseite' }).click();
+  await expect(page.getByRole('region', { name: 'Start', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('die Übersicht zeigt, welches Rätsel als nächstes dran ist', async ({ page }) => {
   await seedSave(page, { solved: ['fisch', 'sonne'] });
   await openGame(page);
-  await openMap(page);
+  await openLand(page);
+  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
   await expect(page.locator('.here')).toHaveCount(1);
   await expect(page.locator('[data-open="nase"] .here')).toBeVisible();
 });

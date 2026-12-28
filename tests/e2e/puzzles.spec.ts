@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { clipName } from '../../src/audio/names';
 import { type Puzzle, PUZZLES, type Stone, solutionOf } from '../../src/core/catalog';
-import { cast, openGame, openMap, openPuzzle, phase, saved, screen, seedSave, shown, sources, spoken, stone, test, thing } from './helpers';
+import { backToMap, cast, inLand, jumpIn, openLand, openGame, openMap, openPuzzle, phase, saved, screen, seedSave, shown, sources, spoken, stone, test, thing, walkTo } from './helpers';
 
 const MAX_CAST_MS = 3000;
 
@@ -59,12 +59,12 @@ for (const puzzle of PUZZLES) {
   });
 }
 
-test('alle 15 Rätsel nacheinander, mit Pausen und Schluss', async ({ page }) => {
+test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', async ({ page }) => {
   const errors = await openGame(page);
-  await openMap(page);
-  await openPuzzle(page, 'fisch');
+  await openLand(page);
   for (const [i, puzzle] of PUZZLES.entries()) {
-    await expect(screen(page)).toHaveAttribute('data-puzzle', puzzle.id);
+    await walkTo(page, puzzle.id);
+    await jumpIn(page, puzzle.id);
     await cast(page, solutionOf(puzzle));
     await phase(page, 'solved');
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
@@ -74,7 +74,10 @@ test('alle 15 Rätsel nacheinander, mit Pausen und Schluss', async ({ page }) =>
       if (i === PUZZLES.length - 1) await expect(rest).toHaveClass(/all-done/);
       await rest.getByRole('button', { name: 'Weiterspielen' }).click();
     }
+    await inLand(page);
+    await expect.poll(() => page.evaluate((id) => window.zauberlautTest?.landShows(id), puzzle.id)).toBe('after');
   }
+  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
   await expect(page.getByRole('region', { name: 'Rätsel wählen' })).toBeVisible();
   await expect(page.locator('.node.done')).toHaveCount(15);
   expect((await saved(page)).solved).toHaveLength(15);
@@ -125,7 +128,7 @@ test('Ziehen auf das Ding zaubert, daneben fallen lassen nicht', async ({ page }
   await openGame(page);
   await openMap(page);
   await openPuzzle(page, 'fisch');
-  await drag(page, 'F', '.hud-map');
+  await drag(page, 'F', '.hud-back');
   await page.waitForTimeout(300);
   await phase(page, 'ready');
   await expect(page.locator('.ghost')).toHaveCount(0);
@@ -166,7 +169,7 @@ test('wildes Tippen während des Zaubers bringt nichts durcheinander', async ({ 
     for (const [x, y] of points) await page.mouse.click(x, y);
   }
   // Mitten im Zauber hinaus und wieder hinein.
-  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await backToMap(page);
   await openPuzzle(page, 'fisch');
   await expect(shown(page)).toHaveAttribute('data-shows', 'Tisch');
   await cast(page, ['F']);

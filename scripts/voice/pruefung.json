@@ -350,6 +350,16 @@
     "sicherheit": 0.88,
     "verstanden": "3/9"
   },
+  "satz-laufen": {
+    "text": "Tipp dahin, wo ich hinlaufen soll!",
+    "sekunden": 1.69,
+    "lautstaerke": 0.2,
+    "spitze": 0.756,
+    "geprueft": true,
+    "gehoert": "tipp dahin wo ich hin laufen soll",
+    "sicherheit": 0.98,
+    "verstanden": "5/9"
+  },
   "satz-maus": {
     "text": "Nanu! Die Katze jagt ein Haus.",
     "sekunden": 2.23,
@@ -429,6 +439,16 @@
     "gehoert": "nanu am himmel hängt eine tonne",
     "sicherheit": 0.99,
     "verstanden": "6/9"
+  },
+  "satz-sprung": {
+    "text": "Hier stimmt etwas nicht! Spring hinein!",
+    "sekunden": 2.71,
+    "lautstaerke": 0.2,
+    "spitze": 0.849,
+    "geprueft": true,
+    "gehoert": "hier stimmt etwas nicht spring hinein",
+    "sicherheit": 0.98,
+    "verstanden": "9/9"
   },
   "satz-tausch": {
     "text": "Tausch den ersten Laut aus!",

@@ -12,11 +12,11 @@ import { el } from './dom';
 import { animate, centerOf, fly } from './motion';
 import { Stage } from './stage';
 import { onsetTile, stoneFace, wordFace } from './tiles';
-import { World } from './world';
+import { Spot } from './spot';
 
 export interface PuzzleOptions {
   readonly puzzle: Puzzle;
-  /** Beim allerersten Rätsel erzählt die Stimme, was passiert ist und was zu tun ist. */
+  /** Beim allerersten Rätsel sagt die Stimme dazu, was zu tun ist. */
   readonly first: boolean;
   readonly voice: Voice;
   readonly sfx: Sfx;
@@ -34,14 +34,14 @@ export class PuzzleScreen {
   readonly root: HTMLElement;
   readonly round: Round;
   private readonly stage: Stage;
-  private readonly world: World;
+  private readonly spot: Spot;
   private readonly tray: HTMLElement;
   private readonly bubble: HTMLElement;
   private readonly guide: HTMLButtonElement;
   private readonly stones = new Map<Stone, HTMLButtonElement>();
   private readonly slots: HTMLButtonElement[] = [];
   private destroyed = false;
-  private walking = true;
+  private arriving = true;
   private ticker = 0;
   /** Dauer des letzten Zaubers bis zum Ende des Worts, für den Test. */
   lastCastMs = 0;
@@ -51,7 +51,7 @@ export class PuzzleScreen {
     this.round = new Round(puzzle);
     this.stage = new Stage(puzzle);
     this.stage.thing.addEventListener('click', () => {
-      if (!this.walking) this.run(this.round.tapThing());
+      if (!this.arriving) this.run(this.round.tapThing());
     });
 
     this.bubble = el('div', { class: 'bubble', svg: svgInline(thingArt(puzzle.to.word)), attrs: { 'aria-hidden': 'true' } });
@@ -63,7 +63,7 @@ export class PuzzleScreen {
       attrs: { type: 'button', 'aria-label': 'Noch einmal hören' },
     });
     this.guide.addEventListener('click', () => {
-      if (this.walking) return;
+      if (this.arriving) return;
       if (this.round.phase === 'ready') void this.sayIntro();
       else if (this.round.phase === 'solved') void voice.say('wort', puzzle.to.word);
     });
@@ -85,17 +85,17 @@ export class PuzzleScreen {
         el('div', { class: 'stones' }, [...this.stones.values()]),
       ]),
     ]);
-    this.world = new World(puzzle.chapter, this.stage.root, this.guide);
-    this.world.root.append(this.bubble);
-    this.root = el('section', { class: `screen puzzle chapter-${puzzle.chapter}`, attrs: { 'aria-label': 'Rätsel', 'data-puzzle': puzzle.id, 'data-walking': '' } }, [
-      this.world.root,
+    this.spot = new Spot(puzzle.chapter, this.stage.root, this.guide);
+    this.spot.root.append(this.bubble);
+    this.root = el('section', { class: `screen puzzle chapter-${puzzle.chapter}`, attrs: { 'aria-label': 'Rätsel', 'data-puzzle': puzzle.id, 'data-arriving': '' } }, [
+      this.spot.root,
       this.tray,
     ]);
     this.refresh();
   }
 
-  /** Lässt Zausel herlaufen und beginnt dann. `from` ist die Szene, die er gerade verlässt. */
-  async start(from: HTMLElement | null): Promise<void> {
+  /** Lässt Zausel hereinspringen und beginnt dann. */
+  async start(): Promise<void> {
     const { puzzle, voice, clock } = this.options;
     const items: [ClipKind, string][] = [
       ['satz', puzzle.id],
@@ -108,21 +108,14 @@ export class PuzzleScreen {
       if (result.kind !== 'plop') items.push(['wort', result.word], ['laut', key.replaceAll('+', '')]);
     }
     voice.prepare(items);
-    const story = this.options.first ? voice.say('satz', 'anfang') : Promise.resolve(true);
-    await this.world.arrive(clock, this.options.sfx, from);
+    await this.spot.arrive(clock);
     if (!this.isAlive()) return;
-    this.walking = false;
-    delete this.root.dataset.walking;
+    this.arriving = false;
+    delete this.root.dataset.arriving;
     this.ticker = window.setInterval(() => {
       if (!clock.paused) this.run(this.round.tick(250));
     }, 250);
-    // Wer schon mitten in der Geschichte tippt, will spielen und nicht zuhören.
-    if ((await story) && this.playable()) await this.sayIntro(this.options.first);
-  }
-
-  /** Die gelöste Szene bleibt lebendig, während Zausel weiterläuft. */
-  leave(): HTMLElement {
-    return this.stage.root;
+    await this.sayIntro(this.options.first);
   }
 
   destroy(): void {
@@ -316,7 +309,7 @@ export class PuzzleScreen {
       this.stage.thing.classList.remove('target');
     };
     button.addEventListener('pointerdown', (event) => {
-      if (drag || !event.isPrimary || this.walking) return;
+      if (drag || !event.isPrimary || this.arriving) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null };
       try {
         button.setPointerCapture(event.pointerId);
@@ -349,7 +342,7 @@ export class PuzzleScreen {
     button.addEventListener('pointercancel', end);
     // Tastatur und Vorlesehilfen lösen einen Klick ohne Zeiger aus.
     button.addEventListener('click', (event) => {
-      if (event.detail === 0 && !this.walking) this.run(this.round.tapStone(stone));
+      if (event.detail === 0 && !this.arriving) this.run(this.round.tapStone(stone));
     });
     return button;
   }

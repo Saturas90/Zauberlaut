@@ -6,9 +6,17 @@ Ein Lern-Rätselspiel für Kinder, die noch nicht lesen können. Ein Wirbelwind 
 
 Läuft im Browser auf Android, iPad und PC. Über „Zum Startbildschirm hinzufügen“ wird es zur App. Nach dem ersten Laden braucht es kein Internet mehr.
 
-Zausel, der Zauberlehrling, läuft durch die Welt: über die Wiese, durchs Dorf und in die Berge. An jeder Stelle, an der etwas vertauscht ist, bleibt er stehen. Ist sie wieder in Ordnung, läuft er weiter.
+Das Kind steuert Zausel, den Zauberlehrling, frei durch eine 3D-Welt aus Wiese, Dorf und Bergen. Überall dort, wo ein Wirbelwind kreist, stimmt etwas nicht. Zausel springt hinein, das Kind löst das Rätsel, und zurück in der Welt hat sich die Stelle verwandelt.
 
-## So geht es
+## Durch die Welt laufen
+
+- **Tippen:** Zausel läuft dorthin. Auf ein Rätsel getippt, läuft er hin und springt gleich hinein.
+- **Finger liegen lassen:** Er läuft dem Finger nach.
+- **Tastatur:** Pfeiltasten oder WASD, die Leertaste springt hinein.
+
+Lichtstrahl und gelber Pfeil zeigen zum nächsten ungelösten Rätsel. Die Reihenfolge ist aber frei. Der Knopf mit den vier Punkten öffnet die Übersicht als Abkürzung. Kann ein Gerät kein 3D, spielt man alles von dort.
+
+## So geht ein Rätsel
 
 1. Eine Stimme sagt, was nicht stimmt: „Nanu! Im Bach schwimmt ein Tisch.“
 2. Tipp auf das Ding: Es wird zerlegt, „T ... isch“.
@@ -50,9 +58,12 @@ Node 22.13 oder neuer, Windows oder Linux.
 - `src/core`: Rätselkatalog, Spielzustand und Bots, ohne Browser
 - `src/art`: alle Bilder als SVG, selbst gezeichnet
 - `src/audio`: Ansagen, Effekte, eigene Aufnahmen
+- `src/land`: die 3D-Welt, aus einfachen Körpern gebaut (Karte und Laufregeln stehen in `src/core/land.ts`)
 - `src/ui`: Oberfläche
 - `scripts/voice`: erzeugt die Ansagen
 
 Nach jedem Push auf `main` prüft die CI alles. Ist sie grün, wird die Seite veröffentlicht und einmal probegespielt.
+
+Die 3D-Welt nutzt [three.js](https://threejs.org) (MIT-Lizenz, siehe [public/lizenzen.txt](public/lizenzen.txt)).
 
 Warum etwas so ist, steht in [DECISIONS.md](DECISIONS.md), der Stand in [PROGRESS.md](PROGRESS.md).

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { PUZZLES } from '../../src/core/catalog';
-import { arrived, cast, openGame, openMap, openPuzzle, phase, saved, seedSave, shown, spoken, stone, test, thing } from './helpers';
+import { arrived, backToMap, cast, goHome, inLand, openGame, openLand, openMap, openPuzzle, phase, saved, seedSave, shown, spoken, stone, test, thing, walkTo } from './helpers';
 
 test('das erste Rätsel jedes Kapitels ist offen, die übrigen öffnen sich der Reihe nach', async ({ page }) => {
   await openGame(page);
@@ -12,7 +12,7 @@ test('das erste Rätsel jedes Kapitels ist offen, die übrigen öffnen sich der 
   await openPuzzle(page, 'fisch');
   await cast(page, ['F']);
   await phase(page, 'solved');
-  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await backToMap(page);
   await expect(page.locator('[data-open="sonne"]')).not.toHaveClass(/locked/);
   await expect(page.locator('[data-open="nase"]')).toHaveClass(/locked/);
 });
@@ -152,6 +152,11 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
   ] as const) {
     await page.setViewportSize({ width, height });
     expect(await small()).toEqual([]);
+    await openLand(page);
+    await walkTo(page, 'fisch');
+    await expect(page.getByRole('button', { name: 'Hineinspringen' })).toBeVisible();
+    expect(await small()).toEqual([]);
+    await page.getByRole('button', { name: 'Startseite' }).click();
     await openMap(page);
     expect(await small()).toEqual([]);
     for (const { id } of PUZZLES) {
@@ -160,6 +165,7 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
       // Nichts ragt aus dem Bild, und kein Stein liegt unter einem anderen Knopf.
       const outside = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('.puzzle button, .hud button')]
+          .filter((b) => b.offsetParent !== null)
           .filter((b) => {
             const r = b.getBoundingClientRect();
             const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -168,12 +174,12 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
           .map((b) => b.className),
       );
       expect(outside, `${id} bei ${width}x${height}`).toEqual([]);
-      await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+      await backToMap(page);
     }
     await page.getByRole('button', { name: 'Zauberbuch' }).last().click();
     expect(await small()).toEqual([]);
     await page.getByRole('button', { name: 'Buch schließen' }).click();
-    await page.getByRole('button', { name: 'Startseite' }).click();
+    await goHome(page);
   }
 });
 
@@ -210,6 +216,8 @@ test('auf jedem Knopf und Stein ist das Bild wirklich zu sehen', async ({ page }
     expect(await shrunken()).toEqual([]);
     await page.getByRole('button', { name: 'Buch schließen' }).click();
     await page.getByRole('button', { name: 'Buch schließen' }).click();
+    await inLand(page);
+    expect(await shrunken()).toEqual([]);
     await page.getByRole('button', { name: 'Startseite' }).click();
   }
 });

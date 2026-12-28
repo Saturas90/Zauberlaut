@@ -12,6 +12,7 @@ export const ICONS = {
   play: icon('<path d="M20 13C20 9 24 7 27 9L52 28C55 30 55 34 52 36L27 55C24 57 20 55 20 51Z" fill="currentColor"/>'),
   pause: icon('<rect x="16" y="12" width="12" height="40" rx="5" fill="currentColor"/><rect x="36" y="12" width="12" height="40" rx="5" fill="currentColor"/>'),
   next: icon(line('M12 32H50M34 14L52 32L34 50', 9)),
+  jump: icon(line('M32 8V44M15 28L32 45L49 28', 9) + line('M12 57H52', 7)),
   again: icon(`${line('M50 34A19 19 0 1 1 43 17', 8)}<path d="M34 8L52 12L43 28Z" fill="currentColor"/>`),
   map: icon(
     '<circle cx="16" cy="18" r="9" fill="currentColor"/><circle cx="46" cy="16" r="7" fill="currentColor"/>' +

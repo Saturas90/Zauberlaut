@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
-import { cast, openMap, openPuzzle, phase, sources, test } from './helpers';
+import { backToMap, cast, openMap, openPuzzle, phase, sources, test } from './helpers';
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -60,7 +60,7 @@ test('nach dem ersten Laden startet und läuft das Spiel ohne Server', async ({ 
   await phase(page, 'ready');
   await cast(page, ['F']);
   await phase(page, 'solved');
-  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await backToMap(page);
   await openPuzzle(page, 'bruecke');
   await cast(page, ['B', 'R']);
   await phase(page, 'solved');

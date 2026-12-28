@@ -14,6 +14,10 @@ try {
   await page.getByRole('heading', { name: 'Zauberlaut' }).waitFor({ state: 'visible' });
   // Einmal wirklich spielen: Tisch wird mit F zu Fisch.
   await page.getByRole('button', { name: 'Spielen', exact: true }).click();
+  // Die 3D-Welt muss wirklich da sein, dann über die Übersicht ins erste Rätsel.
+  await page.locator('.land:not(.loading) canvas').waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+  await page.locator('[data-open="fisch"]').click();
   await page.locator('.stones [data-stone="F"]').click();
   await page.locator('button.thing').click();
   await page.getByRole('img', { name: 'Fisch' }).waitFor({ state: 'visible' });

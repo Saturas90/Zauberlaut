@@ -5,16 +5,18 @@ Kurz notiert: was entschieden wurde und warum.
 ## Spiel
 
 - **Figur:** Zausel, ein türkises Zauberwesen mit Hut, frei erfunden. Er wiederholt auf Tipp den Satz und schlägt Pausen vor.
-- **Laufwelt (Wunsch vom 28.12.2026):** Zausel läuft von selbst zur nächsten Stelle, das Kind tippt nur auf „Weiter“. Laufen steuern zu müssen hätte vom Lautetauschen abgelenkt. Rätsel und Regeln sind gleich geblieben.
-- **Ein Weg dauert gut drei Sekunden.** Solange sind die Steine ausgeblendet, zurück zur Übersicht geht es jederzeit. Wer im Gerät „weniger Bewegung“ einstellt, ist in einer halben Sekunde da.
-- **„Spielen“ führt direkt** an die nächste ungelöste Stelle. Die Übersicht liegt hinter dem Knopf oben links und zeigt, wo Zausel steht.
-- **Zwischen den Kapiteln** kommt wie bisher der Pausenvorschlag. Danach läuft Zausel vom Bildrand in die neue Gegend.
+- **3D-Welt (Wunsch vom 28.12.2026):** Das Kind steuert Zausel selbst über eine große Karte. Das ersetzt den Weg, auf dem er von allein lief.
+- **Freie Reihenfolge:** Wer ein Rätsel zu Fuß erreicht, darf es lösen. Eine gesperrte Stelle wäre in einer offenen Welt nicht zu verstehen. Lichtstrahl und Pfeil empfehlen das nächste der Reihe nach. In der Übersicht gilt die alte Freischaltung.
+- **Die Kamera dreht sich nie.** Links bleibt links, das ist für Sechsjährige am einfachsten.
+- **Nur ein Finger:** Tippen oder liegen lassen, kein Steuerkreuz auf dem Bildschirm. Auch langes Drücken gilt als Tipp.
+- **Im Rätsel bleibt alles wie gehabt**, also gezeichnete Szene, Steine und Verwandlung. In der Welt stehen dieselben Bilder als Aufsteller, damit das Kind sie wiedererkennt.
+- **Pausenvorschlag:** Er kommt, sobald ein Kapitel vollständig gelöst ist, egal in welcher Reihenfolge.
 - **Schmatz ist ein Quatschwort.** Der Auftrag nennt bei Rätsel 15 nur Latz als weiteres echtes Wort. Der Spatz bekommt also ein albernes Gesicht.
 - **Muh und Buh** zeigen, wer das ruft: eine muhende Kuh und ein Gespenst.
 - **Ein Plopp zählt als Fehlversuch**, sonst käme bei reinen Plopp-Folgen nie Hilfe.
 - **Ein dritter Stein** ersetzt den zweiten. Ein Tipp auf einen belegten Platz räumt ihn.
 - **Der Riese trägt am anderen Fuß nichts.** Ein zweiter Schuh hätte die Lösung gezeigt.
-- **Auf der Karte** zeigen ungelöste Rätsel nur das falsche Ding, im Zauberbuch steht dort ein Fragezeichen.
+- **In der Übersicht** zeigen ungelöste Rätsel nur das falsche Ding, im Zauberbuch steht dort ein Fragezeichen.
 - **Umriss:** Er erscheint als dunkle Figur in einer Gedankenblase über Zausel, damit er das Ding in der Szene nicht verdeckt.
 - **Schluss:** Nach dem letzten Rätsel gratuliert Zausel und schlägt dann eine Pause vor.
 
@@ -34,6 +36,9 @@ Kurz notiert: was entschieden wurde und warum.
 
 ## Technik
 
+- **three.js** zeichnet die Welt. Der Auftrag wollte die Oberfläche nur aus HTML und SVG, für frei begehbares 3D reicht das nicht. Die Bibliothek wird mitgeliefert, lädt erst nach der Startseite und funktioniert offline.
+- **Alle Modelle entstehen im Code** aus Kugeln, Kästen und Kegeln. Es gibt keine fremden Modelle oder Texturen.
+- **Schwache Geräte** zeichnen die Welt gröber, wenn sie nicht mitkommen. **Ohne WebGL** führt „Spielen“ zur Übersicht.
 - **Alle Wartezeiten** laufen über eine eigene Uhr, nie über das Ende eines Tons. So läuft das Spiel ohne Ton im selben Takt weiter und hält beim App-Wechsel an.
 - **Eigene Aufnahmen** werden im Spiel auf 0,9 Sekunden gekürzt, damit der Zauber unter drei Sekunden bleibt.
 - **Test-Zugang** `window.zauberlautTest` gibt es nur mit `?test=1`. Er liest nur mit, gespielt wird mit echten Tipps.
