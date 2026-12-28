@@ -29,7 +29,7 @@ test('die Rätsel entsprechen dem Auftrag', () => {
     'Socke-Glocke F G L | Flocke Locke',
     'Hügel-Flügel B F L | Bügel',
     'Schüssel-Schlüssel L R SCH | Rüssel',
-    'Spatz-Schatz L M SCH | Latz Schmatz',
+    'Spatz-Schatz L M SCH | Latz',
   ]);
 });
 

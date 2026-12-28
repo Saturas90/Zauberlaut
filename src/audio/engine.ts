@@ -31,6 +31,11 @@ export class AudioEngine {
     if (this.context?.state === 'running') void this.context.suspend().catch(() => undefined);
   }
 
+  /** Nach dem App-Wechsel weiterspielen. Verlangt das Gerät eine Berührung, holt unlock() das nach. */
+  resume(): void {
+    if (this.context && this.context.state !== 'running') void this.context.resume().catch(() => undefined);
+  }
+
   setMuted(muted: boolean): void {
     this.wantsMute = muted;
     if (this.master) this.master.gain.value = muted ? 0 : 1;

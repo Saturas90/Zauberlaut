@@ -1,10 +1,19 @@
 import './style.css';
-import { wordArt } from './art/glyphs';
-import { svgInline } from './art/svg';
+import { openStore } from './store';
+import { App } from './ui/app';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Seite unvollständig');
-root.innerHTML = `<h1 class="title" aria-label="Zauberlaut">${svgInline(wordArt('ZAUBERLAUT', ['#ffd23d', '#fff']))}</h1>`;
+const app = new App(openStore(), root);
+
+// Zugang für automatische Tests, ausschließlich mit ?test=1. Er liest nur mit und steuert nichts.
+if (new URLSearchParams(window.location.search).get('test') === '1') {
+  window.zauberlautTest = {
+    spoken: () => [...app.voice.log],
+    lastCastMs: () => app.puzzle?.lastCastMs ?? 0,
+    paused: () => app.clock.paused,
+  };
+}
 
 /** Legt das ganze Spiel auf dem Gerät ab, danach startet es ohne Netz. */
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

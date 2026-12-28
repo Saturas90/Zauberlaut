@@ -33,44 +33,24 @@ export class Sfx {
     }
   }
 
-  jump(): void {
-    this.play({ from: 260, to: 620, length: 0.2, volume: 0.13 });
+  /** Ein Stein fliegt. */
+  swish(): void {
+    this.play({ from: 300, to: 900, length: 0.28, volume: 0.09 });
   }
 
-  land(): void {
-    this.play({ from: 150, to: 80, length: 0.09, volume: 0.12 });
+  /** Das Ding verwandelt sich. */
+  magic(): void {
+    [784, 988, 1175, 1568].forEach((from, i) => this.play({ at: i * 0.05, from, length: 0.22, type: 'triangle', volume: 0.07 }));
   }
 
-  /** Mit jedem Buchstaben eine Stufe höher. */
-  collect(index: number): void {
-    const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319];
-    const base = scale[index % scale.length] ?? 523;
-    this.play(
-      { from: base, length: 0.16, type: 'triangle', volume: 0.2 },
-      { at: 0.08, from: base * 1.25, length: 0.16, type: 'triangle', volume: 0.17 },
-      { at: 0.16, from: base * 1.5, length: 0.32, type: 'triangle', volume: 0.17 },
-    );
+  /** Unaussprechlich: Die Steine purzeln heraus. */
+  plop(): void {
+    this.play({ from: 520, to: 120, length: 0.13, volume: 0.26 }, { at: 0.2, from: 620, to: 160, length: 0.12, volume: 0.2 }, { at: 0.34, from: 700, to: 200, length: 0.1, volume: 0.14 });
   }
 
-  /**
-   * Falscher Buchstabe: zwei Töne abwärts, „nö-nö“. Deutlich anders als der
-   * Erfolgston, aber nicht streng. Hoch genug für die kleinen Lautsprecher von Handys.
-   */
-  decoy(): void {
-    this.play(
-      { from: 440, to: 415, length: 0.2, type: 'square', volume: 0.1 },
-      { from: 440, to: 415, length: 0.2, type: 'triangle', volume: 0.22 },
-      { at: 0.24, from: 311, to: 277, length: 0.36, type: 'square', volume: 0.1 },
-      { at: 0.24, from: 311, to: 277, length: 0.36, type: 'triangle', volume: 0.22 },
-    );
-  }
-
-  fall(): void {
-    this.play({ from: 520, to: 130, length: 0.55, volume: 0.11 });
-  }
-
-  stumble(): void {
-    this.play({ from: 210, to: 90, length: 0.16, type: 'triangle', volume: 0.2 }, { at: 0.12, from: 330, to: 200, length: 0.2, volume: 0.09 });
+  /** Etwas Lustiges ist entstanden. Freundlich, kein Fehlersignal. */
+  boing(): void {
+    this.play({ from: 180, to: 420, length: 0.16, type: 'triangle', volume: 0.2 }, { at: 0.16, from: 420, to: 240, length: 0.14, type: 'triangle', volume: 0.17 }, { at: 0.3, from: 240, to: 340, length: 0.14, type: 'triangle', volume: 0.12 });
   }
 
   tap(): void {
@@ -82,22 +62,9 @@ export class Sfx {
     this.play({ from: 240, length: 0.1, volume: 0.12 }, { at: 0.13, from: 200, length: 0.14, volume: 0.12 });
   }
 
-  /** Dampfpfeife: einmal kurz, einmal lang. */
-  whistle(): void {
-    for (const { at, length } of [
-      { at: 0, length: 0.22 },
-      { at: 0.32, length: 0.75 },
-    ]) {
-      for (const from of [587, 740, 880]) this.play({ at, from: from * 0.97, to: from, length, type: 'triangle', volume: 0.09 });
-    }
-  }
-
-  /** Gong wie vor einer Durchsage am Flughafen: drei Töne, die ineinander ausklingen. */
-  gong(): void {
-    [659, 523, 784].forEach((from, i) => {
-      const at = i * 0.3;
-      this.play({ at, from, length: 0.8, volume: 0.2 }, { at, from: from * 2, length: 0.4, volume: 0.05 });
-    });
+  /** Glockenschlag. */
+  bell(): void {
+    for (const at of [0, 0.55]) this.play({ at, from: 523, length: 1.1, volume: 0.18 }, { at, from: 1318, length: 0.7, volume: 0.07 }, { at, from: 2093, length: 0.4, volume: 0.04 });
   }
 
   fanfare(): void {

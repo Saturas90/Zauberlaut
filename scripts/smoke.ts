@@ -12,8 +12,14 @@ try {
   const response = await page.goto(url, { waitUntil: 'load' });
   if (!response?.ok()) throw new Error(`HTTP ${response?.status() ?? 'keine Antwort'} für ${url}`);
   await page.getByRole('heading', { name: 'Zauberlaut' }).waitFor({ state: 'visible' });
+  // Einmal wirklich spielen: Tisch wird mit F zu Fisch.
+  await page.getByRole('button', { name: 'Spielen', exact: true }).click();
+  await page.locator('[data-open="fisch"]').click();
+  await page.locator('.stones [data-stone="F"]').click();
+  await page.locator('button.thing').click();
+  await page.getByRole('img', { name: 'Fisch' }).waitFor({ state: 'visible' });
   if (errors.length > 0) throw new Error(`Fehler im Browser: ${errors.join(' | ')}`);
-  console.log(`OK: ${url} lädt das Spiel.`);
+  console.log(`OK: ${url} lädt das Spiel, und das erste Rätsel ist lösbar.`);
 } finally {
   await browser.close();
 }

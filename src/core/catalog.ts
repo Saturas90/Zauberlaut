@@ -289,7 +289,7 @@ export const PUZZLES: readonly Puzzle[] = [
       L: real('Latz', 'lats'),
       M: silly('Matz', 'mats'),
       'SCH+L': silly('Schlatz', 'ʃlats'),
-      'SCH+M': real('Schmatz', 'ʃmats'),
+      'SCH+M': silly('Schmatz', 'ʃmats'),
       'L+SCH': plop,
       'L+M': plop,
       'M+SCH': plop,

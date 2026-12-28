@@ -2,7 +2,7 @@
 const FORMATS = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
 
 /** Längste Aufnahme. Ein Laut braucht selten mehr als eine Sekunde. */
-export const MAX_RECORDING_MS = 4000;
+export const MAX_RECORDING_MS = 3000;
 
 /** Erstes Format, das dieses Gerät aufnehmen kann. '' = der Browser soll selbst wählen, null = keine Aufnahme möglich. */
 export function pickFormat(isSupported: ((type: string) => boolean) | null): string | null {

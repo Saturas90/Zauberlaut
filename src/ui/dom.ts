@@ -25,7 +25,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props =
 export function iconButton(icon: IconName, label: string, className: string, onPress: () => void): HTMLButtonElement {
   const button = el('button', { class: `btn ${className}`, svg: svgInline(ICONS[icon]), attrs: { type: 'button', 'aria-label': label } });
   button.addEventListener('click', () => {
-    // Sonst löst die Leertaste im Spiel diesen Knopf noch einmal aus.
+    // Sonst löst die Leertaste diesen Knopf noch einmal aus.
     button.blur();
     onPress();
   });

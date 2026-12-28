@@ -8,19 +8,7 @@ function icon(body: string): Art {
 const line = (d: string, width = 7): string =>
   `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-/** Drei Stufen einer Treppe, die ersten `filled` ausgefüllt. So ist die Schwierigkeit ohne Lesen zu sehen. */
-const steps = (filled: number): Art =>
-  icon(
-    [0, 1, 2]
-      .map((i) => `<rect x="${5 + i * 19}" y="${40 - i * 15}" width="16" height="${18 + i * 15}" rx="4" fill="currentColor"${i < filled ? '' : ' opacity=".28"'}/>`)
-      .join(''),
-  );
-
 export const ICONS = {
-  einfach: steps(1),
-  mittel: steps(2),
-  schwer: steps(3),
-  child: icon('<circle cx="32" cy="20" r="13" fill="currentColor"/><path d="M10 58C10 44 19 37 32 37S54 44 54 58Z" fill="currentColor"/>'),
   play: icon('<path d="M20 13C20 9 24 7 27 9L52 28C55 30 55 34 52 36L27 55C24 57 20 55 20 51Z" fill="currentColor"/>'),
   pause: icon('<rect x="16" y="12" width="12" height="40" rx="5" fill="currentColor"/><rect x="36" y="12" width="12" height="40" rx="5" fill="currentColor"/>'),
   next: icon(line('M12 32H50M34 14L52 32L34 50', 9)),
@@ -29,6 +17,7 @@ export const ICONS = {
     '<circle cx="16" cy="18" r="9" fill="currentColor"/><circle cx="46" cy="16" r="7" fill="currentColor"/>' +
       '<circle cx="20" cy="46" r="7" fill="currentColor"/><circle cx="47" cy="44" r="10" fill="currentColor"/>',
   ),
+  book: icon('<path d="M32 16C24 9 14 8 5 10V50C14 48 24 49 32 56C40 49 50 48 59 50V10C50 8 40 9 32 16Z" fill="currentColor"/><path d="M32 18V53" stroke="#fff" stroke-width="3.500"/><path d="M46 18L48 24L54 25L50 29L51 35L46 32L41 35L42 29L38 25L44 24Z" fill="#ffd23d"/>'),
   home: icon('<path d="M32 8L58 32H50V52A4 4 0 0 1 46 56H38V40H26V56H18A4 4 0 0 1 14 52V32H6Z" fill="currentColor"/>'),
   sound: icon(`<path d="M8 25H18L32 13V51L18 39H8Z" fill="currentColor"/>${line('M41 23A13 13 0 0 1 41 41M49 15A24 24 0 0 1 49 49', 5)}`),
   mute: icon(`<path d="M8 25H18L32 13V51L18 39H8Z" fill="currentColor"/>${line('M42 24L56 40M56 24L42 40', 6)}`),
