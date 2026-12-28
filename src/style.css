@@ -1,0 +1,10 @@
+html,
+body {
+  margin: 0;
+  background: #3b2a7a;
+}
+
+.title {
+  margin: 20vh auto;
+  width: 80vw;
+}

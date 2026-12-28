@@ -1,0 +1,56 @@
+name: Pages
+
+# Veröffentlicht nur Stände, deren CI auf main grün war.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Ist GitHub Pages eingeschaltet?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type; then
+            echo "::error title=GitHub Pages ist aus::Bitte unter Settings > Pages > Build and deployment als Source 'GitHub Actions' wählen und diesen Workflow neu starten."
+            exit 1
+          fi
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
+      - name: Lädt die veröffentlichte Adresse das Spiel?
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          npx playwright install --with-deps chromium
+          npx tsx scripts/smoke.ts "$PAGE_URL"

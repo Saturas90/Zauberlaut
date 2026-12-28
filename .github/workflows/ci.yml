@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Zusammen prüfen diese Jobs dasselbe wie "npm run verify", nur gleichzeitig.
+jobs:
+  pruefen:
+    name: Typen, Lint, Unit, Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  browser:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium-android, webkit-ipad]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.project == 'webkit-ipad' && 'webkit' || 'chromium' }}
+      - run: npm run build
+      - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
+      - name: Bilder und Testbericht aufheben
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: testbericht-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            playwright-report
+            screenshots
+          if-no-files-found: ignore
+          retention-days: 14
