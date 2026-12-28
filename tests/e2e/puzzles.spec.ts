@@ -152,12 +152,18 @@ test('wildes Tippen während des Zaubers bringt nichts durcheinander', async ({ 
   const errors = await openGame(page);
   await openMap(page);
   await openPuzzle(page, 'fisch');
-  await stone(page, 'M').click();
-  await thing(page).click();
-  for (let i = 0; i < 12; i++) {
-    await stone(page, i % 2 ? 'F' : 'M').click();
-    await thing(page).click();
-    await page.getByRole('button', { name: 'Noch einmal hören' }).click();
+  // Feste Stellen auf dem Bildschirm, wie bei einem Kind: Dauert das Tippen länger als der Zauber,
+  // löst es das Rätsel womöglich nebenbei. Auch dann muss danach alles weitergehen.
+  const spots = [stone(page, 'M'), thing(page), stone(page, 'F'), thing(page), page.getByRole('button', { name: 'Noch einmal hören' })];
+  const points = await Promise.all(
+    spots.map(async (spot) => {
+      const box = await spot.boundingBox();
+      if (!box) throw new Error('Tippstelle fehlt');
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    }),
+  );
+  for (let round = 0; round < 12; round++) {
+    for (const [x, y] of points) await page.mouse.click(x, y);
   }
   // Mitten im Zauber hinaus und wieder hinein.
   await page.getByRole('button', { name: 'Alle Rätsel' }).click();
