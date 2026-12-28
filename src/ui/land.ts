@@ -6,6 +6,7 @@ import type { Sfx } from '../audio/sfx';
 import type { Voice } from '../audio/voice';
 import { puzzleById } from '../core/catalog';
 import { nextUnsolved } from '../core/progress';
+import type { Spot } from '../core/land';
 import type { LandView } from '../land/view';
 import type { Clock } from './clock';
 import { el } from './dom';
@@ -171,10 +172,10 @@ export class LandScreen {
   }
 
   private listen(): void {
-    let finger: { id: number; x: number; y: number; since: number; moved: boolean } | null = null;
+    let finger: { id: number; x: number; y: number; since: number; moved: boolean; from: Spot | undefined } | null = null;
     this.canvas.addEventListener('pointerdown', (event) => {
       if (finger || this.entering || event.button !== 0) return;
-      finger = { id: event.pointerId, x: event.clientX, y: event.clientY, since: event.timeStamp, moved: false };
+      finger = { id: event.pointerId, x: event.clientX, y: event.clientY, since: event.timeStamp, moved: false, from: this.view?.spot };
       try {
         this.canvas.setPointerCapture(event.pointerId);
       } catch {
@@ -189,7 +190,9 @@ export class LandScreen {
     });
     const lift = (event: PointerEvent): void => {
       if (finger?.id !== event.pointerId) return;
-      const tapped = event.type === 'pointerup' && !finger.moved && event.timeStamp - finger.since < TAP_MS;
+      // Ist Zausel noch gar nicht losgelaufen, war es auf einem langsamen Gerät auch nur ein Tipp.
+      const short = event.timeStamp - finger.since < TAP_MS || this.view?.spot === finger.from;
+      const tapped = event.type === 'pointerup' && !finger.moved && short;
       finger = null;
       if (this.entering) return;
       if (tapped) this.view?.tap(event);

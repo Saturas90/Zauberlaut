@@ -60,6 +60,19 @@ test('ein Tipp auf den Boden schickt Zausel dorthin', async ({ page }) => {
   }).toPass();
 });
 
+test('auch ein Tipp vor dem ersten gezeichneten Bild zählt', async ({ page }) => {
+  await openGame(page);
+  await page.waitForFunction(() => window.zauberlautTest?.land());
+  // Alles in einem Zug, damit dazwischen sicher kein Bild gezeichnet wird.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[aria-label="Spielen"]')?.click();
+    const canvas = document.querySelector('.land canvas');
+    const at = { clientX: window.innerWidth * 0.75, clientY: window.innerHeight * 0.7, pointerId: 1, bubbles: true };
+    for (const type of ['pointerdown', 'pointerup']) canvas?.dispatchEvent(new PointerEvent(type, at));
+  });
+  await expect.poll(async () => (await zausel(page)).x).toBeGreaterThan(START.x + 1.5);
+});
+
 test('dem liegenden Finger läuft Zausel nach, bis er losgelassen wird', async ({ page }) => {
   await openGame(page);
   await openLand(page);

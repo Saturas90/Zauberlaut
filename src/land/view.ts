@@ -194,6 +194,8 @@ export class LandView {
   start(): void {
     if (this.frame) return;
     this.resize();
+    // Schon ein Tipp vor dem ersten Bild muss wissen, wohin die Kamera schaut.
+    this.shoot(0);
     this.last = performance.now();
     const loop = (now: number): void => {
       this.frame = requestAnimationFrame(loop);
