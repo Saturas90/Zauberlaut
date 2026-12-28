@@ -5,9 +5,10 @@
 - [x] M3 Rätsel 1 bis 3 mit Bild und Ton
 - [x] M4 alle 15 Rätsel und das Zauberbuch
 - [x] M5 Elternbereich und Offline
-- [ ] M6 Bildertest (bestanden), Sichtprüfung, README
+- [x] M6 Bildertest, Sichtprüfung, README
 
-## Offen
+## Das kann nur ein Mensch prüfen
 
-- Sichtprüfung im iPad-Format abschließen
-- Nur ein Mensch kann prüfen, wie Laute, Reimteile und Quatschwörter klingen: `npm run hoeren`
+- Wie Laute, Reimteile und Quatschwörter klingen, dazu „Buh“: `npm run hoeren`, Ungeprüftes steht oben
+- Ton, Installation, Offline-Start und Mikrofon auf einem echten iPad und Android-Gerät
+- Ob ein Kind ohne Erklärung versteht, was zu tun ist

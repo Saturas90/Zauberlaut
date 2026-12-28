@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { PUZZLES, solutionOf, type Stone } from '../../src/core/catalog';
+import { CHAPTERS, PUZZLES, puzzlesOf, solutionOf, type Stone } from '../../src/core/catalog';
 import { cast, openGame, openMap, openPuzzle, phase, seedSave, shown, test } from './helpers';
 
 /** Bilder für die Sichtprüfung. Sie landen in screenshots/ und werden angesehen, nicht verglichen. */
@@ -15,7 +15,37 @@ async function shot(page: Page, size: string, name: string): Promise<void> {
 }
 
 for (const [size, [width, height]] of Object.entries(SIZES)) {
-  test(`Bilder ${size}`, async ({ page }) => {
+  // Je Kapitel ein eigener Test, damit sie nebeneinander laufen können.
+  for (const chapter of CHAPTERS) {
+    test(`Bilder ${size}, Kapitel ${chapter}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await seedSave(page, { unlockAll: true, solved: ['fisch'] });
+      const errors = await openGame(page);
+      await openMap(page);
+      for (const puzzle of puzzlesOf(chapter)) {
+        const name = `${10 + PUZZLES.indexOf(puzzle)}-${puzzle.id}`;
+        await openPuzzle(page, puzzle.id);
+        await shot(page, size, `${name}-1`);
+        const wrong = Object.entries(puzzle.results).filter(([, r]) => r.kind === 'nonsense' || r.kind === 'word');
+        const [key, result] = wrong.find(([, r]) => r.kind === 'word') ?? wrong[0] ?? [];
+        if (key && result && result.kind !== 'plop') {
+          await cast(page, key.split('+') as Stone[]);
+          await expect(shown(page)).toHaveAttribute('data-shows', result.kind === 'nonsense' ? `${puzzle.from.word} albern` : result.word);
+          await page.waitForTimeout(450);
+          await shot(page, size, `${name}-2`);
+          await phase(page, 'ready');
+        }
+        await cast(page, solutionOf(puzzle));
+        await phase(page, 'solved');
+        await page.waitForTimeout(1900);
+        await shot(page, size, `${name}-3`);
+        await page.getByRole('button', { name: 'Alle Rätsel' }).click();
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test(`Bilder ${size}, übrige Bildschirme`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await seedSave(page, { unlockAll: true, solved: PUZZLES.slice(0, 7).map((p) => p.id) });
     const errors = await openGame(page);
@@ -28,25 +58,6 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     await page.getByRole('button', { name: 'Buch schließen' }).click();
     await openMap(page);
     await shot(page, size, '04-karte');
-    for (const [i, puzzle] of PUZZLES.entries()) {
-      const name = `${10 + i}-${puzzle.id}`;
-      await openPuzzle(page, puzzle.id);
-      await shot(page, size, `${name}-1`);
-      const wrong = Object.entries(puzzle.results).filter(([, r]) => r.kind === 'nonsense' || r.kind === 'word');
-      const [key, result] = wrong.find(([, r]) => r.kind === 'word') ?? wrong[0] ?? [];
-      if (key && result && result.kind !== 'plop') {
-        await cast(page, key.split('+') as Stone[]);
-        await expect(shown(page)).toHaveAttribute('data-shows', result.kind === 'nonsense' ? `${puzzle.from.word} albern` : result.word);
-        await page.waitForTimeout(450);
-        await shot(page, size, `${name}-2`);
-        await phase(page, 'ready');
-      }
-      await cast(page, solutionOf(puzzle));
-      await phase(page, 'solved');
-      await page.waitForTimeout(1900);
-      await shot(page, size, `${name}-3`);
-      await page.getByRole('button', { name: 'Alle Rätsel' }).click();
-    }
     await openPuzzle(page, 'schatz');
     for (const stones of [['L'], ['M'], ['SCH', 'M'], ['L', 'M']] as Stone[][]) {
       await cast(page, stones);

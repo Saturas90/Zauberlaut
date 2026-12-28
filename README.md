@@ -23,6 +23,14 @@ Alles bleibt auf dem Gerät. Es gibt keine Konten, keine Werbung, kein Tracking 
 
 **Die Stimme im Spiel ist computergeneriert** (siehe [scripts/voice](scripts/voice/README.md)).
 
+## Auf dem Gerät installieren
+
+- **iPad:** Adresse in Safari öffnen, *Teilen*, *Zum Home-Bildschirm*. Dann einmal mit Internet über das neue Symbol starten.
+- **Android:** Adresse in Chrome öffnen, im Menü *App installieren* oder *Zum Startbildschirm hinzufügen*.
+- **PC:** Adresse im Browser öffnen.
+
+Auf dem iPad haben Safari und das Symbol getrennte Speicher. Laute deshalb erst nach dem Installieren in der App aufnehmen.
+
 ## Entwickeln
 
 Node 22.13 oder neuer, Windows oder Linux.
