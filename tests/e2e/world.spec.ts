@@ -73,6 +73,37 @@ test('auch ein Tipp vor dem ersten gezeichneten Bild zählt', async ({ page }) =
   await expect.poll(async () => (await zausel(page)).x).toBeGreaterThan(START.x + 1.5);
 });
 
+test('ein Tipp zählt auch, wenn die Welt beim Spielen erst fertig lädt', async ({ page, context }) => {
+  await context.route('**/sw.js', (route) => route.abort());
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await context.route('**/assets/view-*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  // WebKit hält die Seite erst für geladen, wenn auch die angehaltene Datei da ist.
+  await page.goto('./?test=1', { waitUntil: 'commit' });
+  await page.waitForFunction(() => window.zauberlautTest !== undefined);
+  await page.locator('.play-btn').dispatchEvent('click');
+  await expect(land(page)).toBeVisible();
+  // Tippt, sobald die Welt zum ersten Mal zu sehen ist.
+  await page.evaluate(() => {
+    const world = document.querySelector('.land');
+    if (!world) throw new Error('Die Welt fehlt');
+    new MutationObserver((_, observer) => {
+      observer.disconnect();
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = () => {
+        const at = { clientX: window.innerWidth * 0.75, clientY: window.innerHeight * 0.7, pointerId: 1, bubbles: true };
+        for (const type of ['pointerdown', 'pointerup']) world.querySelector('canvas')?.dispatchEvent(new PointerEvent(type, at));
+      };
+      port2.postMessage(null);
+    }).observe(world, { attributeFilter: ['class'] });
+  });
+  release();
+  await expect.poll(async () => (await page.evaluate(() => window.zauberlautTest?.land()))?.x ?? 0).toBeGreaterThan(START.x + 1.5);
+});
+
 test('dem liegenden Finger läuft Zausel nach, bis er losgelassen wird', async ({ page }) => {
   await openGame(page);
   await openLand(page);

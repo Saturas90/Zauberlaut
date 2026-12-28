@@ -45,7 +45,7 @@ export class Spot {
 
   /** Zausel landet nach seinem Sprung aus der Welt in der Szene. */
   async arrive(clock: Clock): Promise<void> {
-    animate(
+    const landing = animate(
       this.guide,
       [
         { transform: 'translate(40%, -330%) rotate(-200deg) scale(.6)' },
@@ -57,5 +57,8 @@ export class Spot {
       'ease-in',
     );
     await clock.wait(LAND_MS);
+    // Auf langsamen Geräten hängen die Bilder der Uhr hinterher. Ab jetzt muss alles an seinem Platz und antippbar sein.
+    landing?.finish();
+    for (const iris of this.root.closest('.puzzle')?.getAnimations() ?? []) iris.finish();
   }
 }

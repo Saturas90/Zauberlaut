@@ -48,6 +48,7 @@ export class LandScreen {
   view: LandView | null = null;
   /** Rätsel, vor dem Zausel steht. */
   reached: string | null = null;
+  private loading: Promise<void> | null = null;
   private failed = false;
   private opened = false;
   private entering = false;
@@ -75,10 +76,16 @@ export class LandScreen {
   }
 
   /** Lädt die 3D-Welt. Sie ist der größte Teil des Spiels und kommt deshalb erst nach der Startseite. */
-  async load(): Promise<void> {
+  load(): Promise<void> {
+    // Nur einmal: Sonst wäre die Welt nach dem ersten Laden schon sichtbar, aber bis zum zweiten nicht gestartet.
+    this.loading ??= this.build();
+    return this.loading;
+  }
+
+  private async build(): Promise<void> {
     try {
       const { LandView } = await import('../land/view');
-      this.view ??= new LandView(this.canvas, {
+      this.view = new LandView(this.canvas, {
         onReach: (id) => this.reach(id),
         onEnter: (id) => void this.enter(id),
         onStep: () => this.options.sfx.step(),

@@ -1,11 +1,12 @@
 import type { Clock } from './clock';
 
 /** Animiert mit der Web Animations API. Das Warten übernimmt die Uhr, damit eine abgebrochene Animation nie das Spiel aufhält. */
-export function animate(element: Element, frames: Keyframe[], ms: number, easing = 'ease-in-out', keep = false): void {
+export function animate(element: Element, frames: Keyframe[], ms: number, easing = 'ease-in-out', keep = false): Animation | null {
   try {
-    element.animate(frames, { duration: ms, easing, fill: keep ? 'forwards' : 'none' });
+    return element.animate(frames, { duration: ms, easing, fill: keep ? 'forwards' : 'none' });
   } catch {
     // Ohne Animation bleibt das Ergebnis dasselbe.
+    return null;
   }
 }
 
