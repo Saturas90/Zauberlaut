@@ -68,10 +68,18 @@ test('nach dem ersten Laden startet und läuft das Spiel ohne Server', async ({ 
   expect((await sources(page)).filter((s) => !s.startsWith('clip '))).toEqual([]);
 });
 
-test('Daten und Vorräte des Nachbarspiels bleiben unangetastet, alte eigene verschwinden', async ({ page }) => {
+test('Daten und Vorräte des Nachbarspiels bleiben unangetastet, alte eigene verschwinden', async ({ page, context }) => {
   const server = await serveDist();
   // Dieselbe Herkunft, aber noch ohne das Spiel: So sieht es aus, wenn vorher nur das andere Spiel da war.
-  await page.goto(server.url.replace(/\?.*/, 'icons/icon.svg'));
+  const neutral = server.url.replace(/\?.*/, 'icons/icon.svg');
+  await page.goto(neutral);
+  // Das WebKit von Playwright leert Vorräte bei jedem Seitenwechsel, auch ganz ohne Spiel, solange sie niemand
+  // offen hält. Deshalb steht das Nachbarspiel hier in einem zweiten Tab, wie es auch im echten Leben vorkommt.
+  const neighbour = await context.newPage();
+  await neighbour.goto(neutral);
+  await neighbour.evaluate(async () => {
+    Object.assign(window, { held: [await caches.open('hopsabet-abc123'), await caches.open('zauberlaut-alt')] });
+  });
   await page.evaluate(async () => {
     window.localStorage.setItem('hopsabet', '{"done":["mama"]}');
     await (await caches.open('hopsabet-abc123')).put('/Hopsabet/index.html', new Response('nachbar'));

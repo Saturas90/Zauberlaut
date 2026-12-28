@@ -177,6 +177,28 @@ test('alle Tippflächen sind mindestens 64 Pixel groß', async ({ page }) => {
   }
 });
 
+test('auf der Karte ist in jedem Format alles ohne Scrollen zu sehen', async ({ page }) => {
+  await openGame(page);
+  await openMap(page);
+  for (const [width, height] of [
+    [412, 839],
+    [839, 412],
+    [810, 1080],
+    [1080, 810],
+    [1366, 1024],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('.node')].filter((n) => {
+        const { bottom, right } = n.getBoundingClientRect();
+        return bottom > window.innerHeight || right > window.innerWidth;
+      }).length,
+    );
+    expect(hidden, `${width}x${height}`).toBe(0);
+  }
+});
+
 test('lässt sich mit der Tastatur bedienen und zeigt sofort das verzauberte Ding', async ({ page }) => {
   await openGame(page);
   await page.getByRole('button', { name: 'Spielen', exact: true }).focus();

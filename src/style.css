@@ -332,7 +332,18 @@ button:focus-visible {
   }
 
   .node {
-    --node: clamp(72px, 23vmin, 168px);
+    --node: clamp(72px, 23vmin, 132px);
+  }
+}
+
+/* Auf Tablets passen alle fünf Rätsel eines Kapitels in eine Reihe. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .node {
+    --node: min(16vw, 150px);
+  }
+
+  .chapter {
+    gap: 1.6vw;
   }
 }
 
