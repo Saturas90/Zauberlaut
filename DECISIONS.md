@@ -11,10 +11,11 @@ Kurz notiert: was entschieden wurde und warum.
 - **Nur ein Finger:** Tippen oder liegen lassen, kein Steuerkreuz auf dem Bildschirm. Auch langes Drücken gilt als Tipp.
 - **Im Rätsel bleibt alles wie gehabt**, also gezeichnete Szene, Steine und Verwandlung. In der Welt stehen dieselben Bilder als Aufsteller, damit das Kind sie wiedererkennt.
 - **Pausenvorschlag:** Er kommt, sobald ein Kapitel vollständig gelöst ist, egal in welcher Reihenfolge.
-- **Schmatz ist ein Quatschwort.** Der Auftrag nennt bei Rätsel 15 nur Latz als weiteres echtes Wort. Der Spatz bekommt also ein albernes Gesicht.
+- **Spatz und Schatz mit einem Stein (Wunsch vom 29.12.2026):** SCH genügt, ein zweiter Platz führte nur in die Irre. Die Prüfung des Katalogs verlangt jetzt, dass jede Lösung alle Plätze braucht.
+- **Zwei volle Plätze zaubern von selbst (Wunsch vom 29.12.2026).** Der letzte Stein klingt noch aus. Falsches wird albern oder purzelt heraus, dabei schütteln sich die Plätze. Ein einzelner Stein lässt sich weiter mit einem Tipp auf das Ding ausprobieren.
 - **Muh und Buh** zeigen, wer das ruft: eine muhende Kuh und ein Gespenst.
 - **Ein Plopp zählt als Fehlversuch**, sonst käme bei reinen Plopp-Folgen nie Hilfe.
-- **Ein dritter Stein** ersetzt den zweiten. Ein Tipp auf einen belegten Platz räumt ihn.
+- **Ein Tipp auf einen belegten Platz** räumt ihn. Ein Stein lässt sich auch auf den anderen Platz umziehen.
 - **Der Riese trägt am anderen Fuß nichts.** Ein zweiter Schuh hätte die Lösung gezeigt.
 - **In der Übersicht** zeigen ungelöste Rätsel nur das falsche Ding, im Zauberbuch steht dort ein Fragezeichen.
 - **Umriss:** Er erscheint als dunkle Figur in einer Gedankenblase über Zausel, damit er das Ding in der Szene nicht verdeckt.
@@ -47,3 +48,5 @@ Kurz notiert: was entschieden wurde und warum.
 - **Bilder auf den Steinen** haben eine feste Lage. Mit Höhen in Prozent zeigte WebKit (iPad) leere Steine. Ein Test verlangt jetzt auf jedem Knopf ein sichtbares Bild.
 - **Pages** ließ sich vom Workflow aus nicht einschalten, das hat der Besitzer des Repositorys getan.
 - **Commits** tragen eine neutrale Kennung statt einer privaten Mailadresse, weil das Repository öffentlich ist.
+- **Ein Stein wartet auf seinen Laut.** Tippt das Kind, während die Tondatei noch lädt, kommt der Ton etwas später statt gar nicht. Früher begann das Laden von vorn und gab nach 0,7 Sekunden stumm auf.
+- **Bekannt, nur beim lokalen Test unter Windows:** Das WebKit von Playwright liefert selten nach einem Bildschirmfoto keine Bilder mehr (3 von 210 Rätseln, in allen Kapiteln). Die Seite selbst läuft dabei weiter. Der Bildertest scheitert dann an der Zeitgrenze und bleibt trotzdem unverändert streng. Maßgeblich ist die CI unter Linux.

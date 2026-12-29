@@ -31,7 +31,7 @@ MAX_SEEDS = 8
 # Länger dürfen Wort und Reimteil nicht sein, sonst dauert der Zauber über drei Sekunden.
 LONGEST = {"wort": 0.95, "quatsch": 0.95, "reim": 0.8, "satz": 6.0}
 # Klingt genauso, die Spracherkennung schreibt es nur anders.
-SOUNDS_LIKE = {"Muh": {"mu"}, "Buh": {"bu"}, "Laus": {"laos"}, "Schmatz": {"schmatzt"}}
+SOUNDS_LIKE = {"Muh": {"mu"}, "Buh": {"bu"}, "Laus": {"laos"}}
 # So geschrieben spricht die Stimme den Vokal richtig.
 SPELLED = {
     "Hase": "Haase", "Kase": "Kaase", "ase": "ahse", "ose": "ohse", "uch": "uhch", "Much": "Muhch", "Kuch": "Kuhch",

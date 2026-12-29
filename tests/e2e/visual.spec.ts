@@ -75,7 +75,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     await page.waitForTimeout(700);
     await shot(page, size, '07-welt-berg');
     await jumpIn(page, 'schatz');
-    for (const stones of [['L'], ['M'], ['SCH', 'M'], ['L', 'M']] as Stone[][]) {
+    for (const stones of [['L'], ['M'], ['L'], ['M']] as Stone[][]) {
       await cast(page, stones);
       await phase(page, 'ready');
     }

@@ -42,6 +42,7 @@ export function checkPuzzle(puzzle: Puzzle): string[] {
     fits(parts.join(''), ipa(parts), result, key);
     if (result.kind === 'solution') {
       solutions += 1;
+      need(parts.length === slots, `${slots} Plätze, aber die Lösung braucht ${parts.length}`);
       need(result.word === to.word && result.ipa === to.ipa, `Lösung ${result.word} ist nicht das gesuchte Wort ${to.word}`);
     } else {
       need(result.word !== to.word, `${key} ergibt die Lösung, gilt aber nicht als Lösung`);

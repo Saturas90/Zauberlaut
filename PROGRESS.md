@@ -8,6 +8,7 @@
 - [x] M6 Bildertest, Sichtprüfung, README
 - [x] Laufwelt: Zausel läuft von Stelle zu Stelle
 - [x] 3D-Welt: Das Kind steuert Zausel selbst und springt in die Rätsel
+- [x] Zwei Steine zaubern von selbst, Spatz und Schatz mit einem Stein
 
 ## Das kann nur ein Mensch prüfen
 

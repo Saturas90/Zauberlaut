@@ -169,12 +169,12 @@ export const phase = (page: Page, value: 'ready' | 'casting' | 'solved') => expe
 export const spoken = (page: Page): Promise<string[]> => page.evaluate(() => (window.zauberlautTest?.spoken() ?? []).map((s) => s.name));
 export const sources = (page: Page): Promise<string[]> => page.evaluate(() => (window.zauberlautTest?.spoken() ?? []).map((s) => `${s.source} ${s.name}`));
 
-/** Räumt belegte Steinplätze, legt die Steine und tippt auf das Ding. */
+/** Räumt belegte Steinplätze und legt die Steine. Sind alle Plätze voll, zaubert es von selbst, sonst löst ein Tipp auf das Ding aus. */
 export async function cast(page: Page, stones: readonly Stone[]): Promise<void> {
   const slots = page.locator('.slot.filled');
   while ((await slots.count()) > 0) await slots.first().click();
   for (const name of stones) await stone(page, name).click();
-  await thing(page).click();
+  if ((await page.locator('.slot').count()) !== stones.length) await thing(page).click();
 }
 
 export async function saved(page: Page): Promise<{ solved: string[]; unlockAll: boolean; muted: boolean }> {

@@ -102,6 +102,32 @@ test('Tipp auf das Ding zerlegt das Wort, Tipp auf den Stein spielt den Laut', a
   await expect(stone(page, 'F')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('ein Stein klingt auch, wenn seine Tondatei beim Tippen noch lädt, und lädt nur einmal', async ({ page }) => {
+  // In der Seite gebremst, weil der Offline-Speicher das Netz gar nicht erst fragt.
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    const slow = Object.assign(window, { slowLoads: 0, letGo: (): void => undefined });
+    window.fetch = async (input, init) => {
+      if (/laut-m[-.]/.test(input instanceof Request ? input.url : String(input))) {
+        slow.slowLoads += 1;
+        await new Promise<void>((done) => (slow.letGo = done));
+      }
+      return original(input, init);
+    };
+  });
+  const loads = (): Promise<unknown> => page.evaluate(() => (window as unknown as { slowLoads: number }).slowLoads);
+  await openGame(page);
+  await openMap(page);
+  await openPuzzle(page, 'fisch');
+  await expect.poll(loads).toBe(1);
+  await stone(page, 'M').click();
+  await page.waitForTimeout(1000);
+  expect(await sources(page)).not.toContain('silent laut-m');
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo());
+  await expect.poll(() => sources(page)).toContain('clip laut-m');
+  expect(await loads()).toBe(1);
+});
+
 test('nach zwanzig Sekunden Ruhe hilft die Stimme genau einmal', async ({ page }) => {
   await openGame(page);
   await openMap(page);
@@ -141,16 +167,47 @@ test('Ziehen auf das Ding zaubert, daneben fallen lassen nicht', async ({ page }
   await phase(page, 'solved');
 });
 
-test('Ziehen auf die Steinplätze legt Steine in jeder Reihenfolge', async ({ page }) => {
+test('zwei Steine in die Plätze gezogen lösen das Rätsel, ganz ohne Tipp auf das Ding', async ({ page }) => {
   await openGame(page);
   await openMap(page);
   await openPuzzle(page, 'bruecke');
   await drag(page, 'R', '.slot >> nth=1');
-  await drag(page, 'B', '.slot >> nth=0');
-  await expect(page.locator('.slot >> nth=0')).toHaveAttribute('data-stone', 'B');
   await expect(page.locator('.slot >> nth=1')).toHaveAttribute('data-stone', 'R');
-  await thing(page).click();
+  await phase(page, 'ready');
+  await drag(page, 'B', '.slot >> nth=0');
   await phase(page, 'solved');
+  await expect(page.locator('.word')).toHaveAttribute('aria-label', 'Brücke');
+  // Der letzte Stein war noch zu hören, bevor der Zauber anfing.
+  expect((await spoken(page)).slice(-4)).toEqual(['laut-b', 'laut-br', 'reim-uecke', 'wort-bruecke']);
+});
+
+test('zwei falsche Steine in den Plätzen purzeln heraus, danach geht es weiter', async ({ page }) => {
+  await openGame(page);
+  await openMap(page);
+  await openPuzzle(page, 'bruecke');
+  await drag(page, 'R', '.slot >> nth=0');
+  await drag(page, 'B', '.slot >> nth=1');
+  await expect(screen(page)).toHaveAttribute('data-misses', '1');
+  await phase(page, 'ready');
+  await expect(page.locator('.slot.filled')).toHaveCount(0);
+  await expect(shown(page)).toHaveAttribute('data-shows', 'Lücke');
+  // Erst auf den falschen Platz gelegt, dann umgezogen.
+  await drag(page, 'B', '.slot >> nth=1');
+  await drag(page, 'B', '.slot >> nth=0');
+  await expect(page.locator('.slot.filled')).toHaveCount(1);
+  await drag(page, 'R', '.slot >> nth=1');
+  await phase(page, 'solved');
+});
+
+test('der Spatz wird mit einem einzigen Stein zum Schatz', async ({ page }) => {
+  await seedSave(page, { unlockAll: true });
+  await openGame(page);
+  await openMap(page);
+  await openPuzzle(page, 'schatz');
+  await expect(page.locator('.slot')).toHaveCount(0);
+  await drag(page, 'SCH', 'button.thing');
+  await phase(page, 'solved');
+  await expect(page.locator('.word')).toHaveAttribute('aria-label', 'Schatz');
 });
 
 test('wildes Tippen während des Zaubers bringt nichts durcheinander', async ({ page }) => {

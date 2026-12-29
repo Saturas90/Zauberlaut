@@ -20,6 +20,5 @@
   "GL": {"teile": [{"aus": "Waage.", "von": 80, "bis": 85}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 30}]},
   "FL": {"teile": [{"aus": "Ffff.", "von": 79, "bis": 97, "lang": 22}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 26}]},
   "SCHL": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 26}]},
-  "SCHM": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Mmmm.", "von": 46, "bis": 80, "lang": 26}]},
   "SCHR": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Rad.", "von": 56, "bis": 61, "lang": 26}]}
 }

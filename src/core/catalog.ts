@@ -277,24 +277,14 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'schatz',
     chapter: 3,
-    slots: 2,
+    slots: 1,
     sentence: 'Nanu! In der Truhe sitzt ein Spatz.',
     onset: 'SP',
     rime: say('atz', 'ats'),
     from: say('Spatz', 'ʃpats'),
     to: say('Schatz', 'ʃats'),
     stones: ['M', 'SCH', 'L'],
-    results: {
-      SCH: solution('Schatz', 'ʃats'),
-      L: real('Latz', 'lats'),
-      M: silly('Matz', 'mats'),
-      'SCH+L': silly('Schlatz', 'ʃlats'),
-      'SCH+M': silly('Schmatz', 'ʃmats'),
-      'L+SCH': plop,
-      'L+M': plop,
-      'M+SCH': plop,
-      'M+L': plop,
-    },
+    results: { SCH: solution('Schatz', 'ʃats'), L: real('Latz', 'lats'), M: silly('Matz', 'mats') },
   },
 ];
 

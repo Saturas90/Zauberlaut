@@ -61,15 +61,26 @@ export class Round {
     return this.place(stone);
   }
 
-  /** Stein auf einen bestimmten Platz ziehen, ohne Angabe auf den nächsten freien. */
+  /**
+   * Stein auf einen bestimmten Platz ziehen, ohne Angabe auf den nächsten freien. Liegt er schon woanders, zieht er um.
+   * Sind danach beide Plätze voll, beginnt der Zauber von selbst.
+   */
   place(stone: Stone, wanted?: number): Reaction[] {
     if (!this.touch() || !this.puzzle.stones.includes(stone)) return [];
-    if (!this.places.includes(stone)) {
-      const free = this.places.indexOf(null);
-      const at = wanted !== undefined && wanted in this.places ? wanted : free >= 0 ? free : this.places.length - 1;
-      this.places[at] = stone;
+    this.put(stone, wanted);
+    const full = this.places.length > 1 && !this.places.includes(null);
+    return [{ type: 'sound', stone }, ...(full ? this.tapThing() : [])];
+  }
+
+  private put(stone: Stone, wanted?: number): void {
+    const chosen = wanted !== undefined && wanted in this.places ? wanted : null;
+    const now = this.places.indexOf(stone);
+    if (now >= 0) {
+      if (chosen === null) return;
+      this.places[now] = null;
     }
-    return [{ type: 'sound', stone }];
+    const free = this.places.indexOf(null);
+    this.places[chosen ?? (free >= 0 ? free : this.places.length - 1)] = stone;
   }
 
   /** Stein wieder herausnehmen. */
@@ -92,7 +103,9 @@ export class Round {
 
   /** Stein auf das Ding ziehen: hineinlegen und gleich zaubern. */
   dropOnThing(stone: Stone): Reaction[] {
-    return this.place(stone).length > 0 ? this.tapThing() : [];
+    if (!this.touch() || !this.puzzle.stones.includes(stone)) return [];
+    this.put(stone);
+    return this.tapThing();
   }
 
   /** Die Zauberanimation ist vorbei. */

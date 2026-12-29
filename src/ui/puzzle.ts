@@ -3,7 +3,7 @@ import { ICONS } from '../art/icons';
 import { svgInline } from '../art/svg';
 import { thingArt } from '../art/things';
 import type { Sfx } from '../audio/sfx';
-import type { Voice } from '../audio/voice';
+import { STONE_PATIENCE_MS, type Voice } from '../audio/voice';
 import type { ClipKind } from '../audio/names';
 import { type Puzzle, type Result, solutionOf, type Stone } from '../core/catalog';
 import { type Reaction, Round } from '../core/round';
@@ -87,7 +87,7 @@ export class PuzzleScreen {
     ]);
     this.spot = new Spot(puzzle.chapter, this.stage.root, this.guide);
     this.spot.root.append(this.bubble);
-    this.root = el('section', { class: `screen puzzle chapter-${puzzle.chapter}`, attrs: { 'aria-label': 'Rätsel', 'data-puzzle': puzzle.id, 'data-arriving': '' } }, [
+    this.root = el('section', { class: `screen puzzle chapter-${puzzle.chapter}${puzzle.slots > 1 ? ' two' : ''}`, attrs: { 'aria-label': 'Rätsel', 'data-puzzle': puzzle.id, 'data-arriving': '' } }, [
       this.spot.root,
       this.tray,
     ]);
@@ -141,17 +141,21 @@ export class PuzzleScreen {
   }
 
   private run(reactions: readonly Reaction[]): void {
+    // Der letzte Stein klingt erst aus, bevor der Zauber beginnt.
+    let heard: Promise<unknown> = Promise.resolve();
     for (const reaction of reactions) {
       switch (reaction.type) {
         case 'sound':
-          void this.options.voice.sound([reaction.stone]);
+          heard = this.options.voice.sound([reaction.stone], STONE_PATIENCE_MS);
           animate(this.stones.get(reaction.stone) ?? this.tray, [{ scale: '1' }, { scale: '1.1' }, { scale: '1' }], 260);
           break;
         case 'split':
           void this.split();
           break;
         case 'cast':
-          void this.cast(reaction.stones, reaction.result);
+          void heard.then(() => {
+            if (this.isAlive()) return this.cast(reaction.stones, reaction.result);
+          });
           break;
       }
     }
@@ -205,6 +209,7 @@ export class PuzzleScreen {
     if (result.kind === 'plop') {
       sfx.plop();
       this.stage.wobble();
+      this.refuse();
       await Promise.all(
         stones.map((stone, i) => fly(clock, onsetTile(stone), thing, { x: thing.x + (i ? 110 : -110), y: window.innerHeight + 60 }, 650, [1, 0.8])),
       );
@@ -242,6 +247,21 @@ export class PuzzleScreen {
       await clock.wait(320);
     }
     if (this.isAlive()) this.finish();
+  }
+
+  /** Diese Steine passen so nicht zusammen: Die Plätze schütteln sich wie ein Kopf. */
+  private refuse(): void {
+    const slots = this.slots[0]?.parentElement;
+    if (slots) animate(slots, [{ translate: '0' }, { translate: '-12px' }, { translate: '12px' }, { translate: '-8px' }, { translate: '8px' }, { translate: '0' }], 520);
+  }
+
+  /** Der Steinplatz unter dem Finger. Knapp daneben zählt auch, dann gewinnt der nächste. */
+  private slotUnder(point: PointerEvent): HTMLButtonElement | null {
+    const away = (slot: HTMLElement): number => {
+      const { x, y } = centerOf(slot);
+      return Math.hypot(point.clientX - x, point.clientY - y);
+    };
+    return this.slots.filter((slot) => isOver(slot, point, 28)).sort((a, b) => away(a) - away(b))[0] ?? null;
   }
 
   private finish(): void {
@@ -306,7 +326,7 @@ export class PuzzleScreen {
       drag?.ghost?.remove();
       drag = null;
       button.classList.remove('dragging');
-      this.stage.thing.classList.remove('target');
+      for (const target of [this.stage.thing, ...this.slots]) target.classList.remove('target');
     };
     button.addEventListener('pointerdown', (event) => {
       if (drag || !event.isPrimary || this.arriving) return;
@@ -328,15 +348,17 @@ export class PuzzleScreen {
         button.classList.add('dragging');
       }
       drag.ghost.style.transform = `translate(${event.clientX}px, ${event.clientY}px) translate(-50%, -50%) rotate(-5deg)`;
-      this.stage.thing.classList.toggle('target', isOver(this.stage.thing, event, 24));
+      const over = this.slotUnder(event);
+      for (const slot of this.slots) slot.classList.toggle('target', slot === over);
+      this.stage.thing.classList.toggle('target', !over && isOver(this.stage.thing, event, 24));
     });
     button.addEventListener('pointerup', (event) => {
       if (drag?.id !== event.pointerId) return;
       const dragged = drag.ghost !== null;
       end();
       if (!dragged) { this.run(this.round.tapStone(stone)); return; }
-      const slot = this.slots.findIndex((s) => isOver(s, event, 14));
-      if (slot >= 0) this.run(this.round.place(stone, slot));
+      const slot = this.slotUnder(event);
+      if (slot) this.run(this.round.place(stone, this.slots.indexOf(slot)));
       else if (isOver(this.stage.thing, event, 24)) this.run(this.round.dropOnThing(stone));
     });
     button.addEventListener('pointercancel', end);

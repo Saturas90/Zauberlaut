@@ -15,6 +15,8 @@ export interface Spoken {
 const SILENT_MS: Readonly<Record<ClipKind, number>> = { laut: 400, reim: 450, wort: 600, satz: 2500 };
 /** Länger wartet das Spiel nicht auf eine Tondatei. */
 const LOAD_LIMIT_MS = 700;
+/** Beim Tipp auf einen Stein drängt nichts: Lieber klingt er etwas später als gar nicht. */
+export const STONE_PATIENCE_MS = 2500;
 /** Eigene Laute werden im Zauber gekürzt, damit er unter drei Sekunden bleibt. */
 const LONGEST_SOUND_S = 0.9;
 
@@ -22,6 +24,8 @@ const LONGEST_SOUND_S = 0.9;
 export class Voice {
   private readonly recordings = new Map<string, Recording>();
   private readonly buffers = new Map<string, AudioBuffer>();
+  /** Was gerade lädt, damit ein früher Tipp darauf wartet, statt von vorn anzufangen. */
+  private readonly loading = new Map<string, Promise<AudioBuffer>>();
   private playing: AudioBufferSourceNode | null = null;
   /** Zählt jede neue Ansage und jedes Stoppen: Was zu spät geladen ist, bleibt still. */
   private turn = 0;
@@ -48,13 +52,13 @@ export class Voice {
   async saveRecording(recording: Recording): Promise<void> {
     await this.store.put(recording);
     this.recordings.set(recording.letter, recording);
-    this.buffers.delete(recordingKey(recording.letter));
+    this.forget(recordingKey(recording.letter));
   }
 
   async deleteRecording(stone: string): Promise<void> {
     await this.store.delete(stone);
     this.recordings.delete(stone);
-    this.buffers.delete(recordingKey(stone));
+    this.forget(recordingKey(stone));
   }
 
   /** Lädt Ansagen vor, damit sie später ohne Verzögerung kommen. */
@@ -63,8 +67,8 @@ export class Voice {
   }
 
   /** Laut eines Steins oder einer Steinfolge („BR“). Nie der Buchstabenname. */
-  sound(stones: readonly Stone[] | string): Promise<boolean> {
-    return this.say('laut', typeof stones === 'string' ? stones : stones.join(''));
+  sound(stones: readonly Stone[] | string, patienceMs = LOAD_LIMIT_MS): Promise<boolean> {
+    return this.say('laut', typeof stones === 'string' ? stones : stones.join(''), patienceMs);
   }
 
   /**
@@ -141,9 +145,21 @@ export class Voice {
     if (known) return known;
     const out = this.engine.output;
     if (!out) return null;
-    const buffer = await out.context.decodeAudioData(await load());
-    this.buffers.set(key, buffer);
-    return buffer;
+    const running = this.loading.get(key) ?? load().then((data) => out.context.decodeAudioData(data));
+    this.loading.set(key, running);
+    try {
+      const buffer = await running;
+      // Inzwischen kann eine neue Aufnahme die alte abgelöst haben.
+      if (this.loading.get(key) === running) this.buffers.set(key, buffer);
+      return buffer;
+    } finally {
+      if (this.loading.get(key) === running) this.loading.delete(key);
+    }
+  }
+
+  private forget(key: string): void {
+    this.buffers.delete(key);
+    this.loading.delete(key);
   }
 
   private note(spoken: Spoken): void {

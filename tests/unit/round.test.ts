@@ -48,10 +48,11 @@ describe('Spielzug', () => {
 describe('zwei Steinplätze', () => {
   test('B und R ergeben Brücke, auch wenn erst der zweite Platz belegt wird', () => {
     const round = new Round(puzzleById('bruecke'));
-    round.place('R', 1);
-    round.tapStone('B');
+    expect(round.place('R', 1)).toEqual([{ type: 'sound', stone: 'R' }]);
+    expect(round.place('B', 0)).toMatchObject([{ type: 'sound', stone: 'B' }, { type: 'cast', stones: ['B', 'R'], result: { kind: 'solution', word: 'Brücke' } }]);
     expect(round.slots).toEqual(['B', 'R']);
-    expect(round.tapThing()).toMatchObject([{ result: { kind: 'solution', word: 'Brücke' } }]);
+    round.finish();
+    expect(round.phase).toBe('solved');
   });
 
   test('ein Stein allein zählt auch auf dem zweiten Platz, und lässt sich herausnehmen', () => {
@@ -67,16 +68,31 @@ describe('zwei Steinplätze', () => {
   test('Unaussprechliches purzelt heraus und lässt sich danach neu legen', () => {
     const round = new Round(puzzleById('bruecke'));
     round.tapStone('R');
-    round.tapStone('B');
-    expect(round.tapThing()).toMatchObject([{ result: { kind: 'plop' } }]);
+    expect(round.tapStone('B')).toMatchObject([{ type: 'sound' }, { type: 'cast', result: { kind: 'plop' } }]);
     round.finish();
     expect(round.slots).toEqual([null, null]);
     expect(round.phase).toBe('ready');
+    expect(round.misses).toBe(1);
   });
 
-  test('sind beide Plätze voll, ersetzt der dritte Stein den zweiten', () => {
+  test('ein Stein zieht auf den anderen Platz um, statt doppelt zu liegen', () => {
     const round = new Round(puzzleById('bruecke'));
-    for (const stone of ['B', 'M', 'R'] as const) round.tapStone(stone);
+    round.place('R', 0);
+    expect(round.place('R', 1)).toEqual([{ type: 'sound', stone: 'R' }]);
+    expect(round.slots).toEqual([null, 'R']);
+  });
+
+  test('den zweiten Stein auf das Ding ziehen zaubert genau einmal', () => {
+    const round = new Round(puzzleById('bruecke'));
+    round.tapStone('B');
+    expect(round.dropOnThing('R')).toMatchObject([{ type: 'cast', result: { word: 'Brücke' } }]);
+  });
+
+  test('während des Zaubers nehmen die Plätze nichts mehr an', () => {
+    const round = new Round(puzzleById('bruecke'));
+    round.tapStone('B');
+    round.tapStone('R');
+    expect(round.place('M', 1)).toEqual([]);
     expect(round.slots).toEqual(['B', 'R']);
   });
 });
@@ -107,6 +123,8 @@ describe('Hilfen', () => {
     expect(round.glow).toBe('R');
     round.tapStone('R');
     expect(round.glow).toBeNull();
+    round.finish();
+    expect(round.phase).toBe('solved');
   });
 
   test('nach 20 Sekunden Ruhe einmalig zerlegen, jede Berührung beginnt neu', () => {

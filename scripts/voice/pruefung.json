@@ -118,13 +118,6 @@
     "spitze": 0.342,
     "geprueft": false
   },
-  "laut-schm": {
-    "text": "SCHM",
-    "sekunden": 0.41,
-    "lautstaerke": 0.148,
-    "spitze": 0.378,
-    "geprueft": false
-  },
   "laut-schr": {
     "text": "SCHR",
     "sekunden": 0.41,
@@ -886,13 +879,6 @@
     "sicherheit": 0.99,
     "verstanden": "9/9"
   },
-  "wort-schlatz": {
-    "text": "Schlatz",
-    "sekunden": 0.55,
-    "lautstaerke": 0.2,
-    "spitze": 0.812,
-    "geprueft": false
-  },
   "wort-schluessel": {
     "text": "Schlüssel",
     "sekunden": 0.57,
@@ -900,16 +886,6 @@
     "spitze": 0.808,
     "geprueft": true,
     "gehoert": "schlüssel",
-    "sicherheit": 1.0,
-    "verstanden": "9/9"
-  },
-  "wort-schmatz": {
-    "text": "Schmatz",
-    "sekunden": 0.6,
-    "lautstaerke": 0.2,
-    "spitze": 0.848,
-    "geprueft": true,
-    "gehoert": "schmatz",
     "sicherheit": 1.0,
     "verstanden": "9/9"
   },

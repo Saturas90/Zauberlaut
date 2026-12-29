@@ -3,7 +3,7 @@
     "Tisch", "Fisch", "Tonne", "Sonne", "Hase", "Nase", "Dose", "Rose", "Hose", "Wurm", "Turm",
     "Haus", "Maus", "Laus", "Kanne", "Wanne", "Tanne", "Topf", "Kopf", "Zopf", "Buch", "Tuch", "Kuh", "Schuh", "Muh", "Buh",
     "Lücke", "Brücke", "Mücke", "Socke", "Glocke", "Locke", "Flocke", "Hügel", "Flügel", "Bügel",
-    "Schüssel", "Schlüssel", "Rüssel", "Spatz", "Schatz", "Latz", "Schmatz"
+    "Schüssel", "Schlüssel", "Rüssel", "Spatz", "Schatz", "Latz"
   ],
   "satz": {
     "fisch": "Nanu! Im Bach schwimmt ein Tisch.",
@@ -35,6 +35,6 @@
   },
   "quatsch": [
     "Misch", "Lonne", "Kase", "Lurm", "Faus", "Lanne", "Mopf", "Much", "Kuch",
-    "Bücke", "Rücke", "Gocke", "Focke", "Fügel", "Lügel", "Blügel", "Lüssel", "Schrüssel", "Matz", "Schlatz"
+    "Bücke", "Rücke", "Gocke", "Focke", "Fügel", "Lügel", "Blügel", "Lüssel", "Schrüssel", "Matz"
   ]
 }

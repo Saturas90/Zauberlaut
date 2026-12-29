@@ -6,7 +6,7 @@ test('15 Rätsel in drei Kapiteln zu je fünf', () => {
   expect(PUZZLES).toHaveLength(15);
   for (const chapter of CHAPTERS) expect(puzzlesOf(chapter)).toHaveLength(5);
   expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(15);
-  expect(PUZZLES.map((p) => p.slots)).toEqual([...Array<number>(10).fill(1), ...Array<number>(5).fill(2)]);
+  expect(PUZZLES.map((p) => p.slots)).toEqual([...Array<number>(10).fill(1), 2, 2, 2, 2, 1]);
 });
 
 test('die Rätsel entsprechen dem Auftrag', () => {
@@ -56,6 +56,7 @@ describe('Gegenprobe: fehlerhafte Rätsel fallen auf', () => {
     ['zwei Lösungen', { ...base, results: { ...base.results, M: { kind: 'solution', word: 'Misch', ipa: 'mɪʃ' } } }, /2 Lösungen/],
     ['fehlendes Ergebnis', { ...base, results: without(base, 'M') }, /kein Ergebnis für M/],
     ['fehlende Steinfolge', { ...two, results: without(two, 'R+B') }, /kein Ergebnis für R\+B/],
+    ['zweiter Platz ohne Zweck', { ...two, results: { ...two.results, B: { kind: 'solution', word: 'Brücke', ipa: 'bʁʏkə' } } }, /2 Plätze, aber die Lösung braucht 1/],
     ['unmögliche Folge', { ...base, results: { ...base.results, 'F+M': { kind: 'plop' } } }, /unmögliche Folge F\+M/],
     ['einzelner Stein purzelt', { ...two, results: { ...two.results, B: { kind: 'plop' } } }, /einzelner Stein/],
     ['Satz verrät die Lösung', { ...base, sentence: 'Nanu! Der Tisch ist ein Fisch.' }, /verrät Fisch/],

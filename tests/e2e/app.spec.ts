@@ -204,7 +204,7 @@ test('auf jedem Knopf und Stein ist das Bild wirklich zu sehen', async ({ page }
     expect(await shrunken()).toEqual([]);
     await openMap(page);
     expect(await shrunken()).toEqual([]);
-    await openPuzzle(page, 'schatz');
+    await openPuzzle(page, 'schluessel');
     await stone(page, 'SCH').click();
     await expect(page.locator('.slot.filled')).toHaveCount(1);
     expect(await shrunken()).toEqual([]);
