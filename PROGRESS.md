@@ -9,6 +9,7 @@
 - [x] Laufwelt: Zausel läuft von Stelle zu Stelle
 - [x] 3D-Welt: Das Kind steuert Zausel selbst und springt in die Rätsel
 - [x] Zwei Steine zaubern von selbst, Spatz und Schatz mit einem Stein
+- [x] Neun weitere Rätsel, drei je Kapitel: jetzt 24
 
 ## Das kann nur ein Mensch prüfen
 

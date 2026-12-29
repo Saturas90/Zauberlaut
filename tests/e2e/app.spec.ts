@@ -46,7 +46,7 @@ test('das Zauberbuch zeigt gelöste Paare und verwandelt sie hin und her', async
   await page.getByRole('button', { name: 'Zauberbuch' }).first().click();
   const book = page.getByRole('region', { name: 'Zauberbuch' });
   await expect(book.locator('button.card')).toHaveCount(2);
-  await expect(book.locator('.card.empty')).toHaveCount(13);
+  await expect(book.locator('.card.empty')).toHaveCount(22);
   await book.locator('[data-pair="fisch"]').click();
   const magic = book.locator('.magic');
   await expect(magic).toHaveAttribute('aria-label', 'Fisch');

@@ -1,4 +1,4 @@
-import { CHAPTERS, PUZZLES, puzzlesOf } from './catalog';
+import { CHAPTERS, PUZZLES } from './catalog';
 import { Rng } from './rng';
 
 /**
@@ -12,7 +12,7 @@ export interface Spot {
 }
 
 export const START: Spot = { x: 0, z: 8 };
-export const BOUNDS = { left: -62, right: 62, back: -66, front: 28 } as const;
+export const BOUNDS = { left: -62, right: 62, back: -66, front: 40 } as const;
 /** Tempo in Metern je Sekunde. */
 export const SPEED = 8;
 /** So dick ist Zausel. */
@@ -39,6 +39,15 @@ export const STATIONS: Readonly<Record<string, Spot>> = {
   fluegel: { x: -13, z: -55 },
   schluessel: { x: 13, z: -55 },
   schatz: { x: 25, z: -37 },
+  mund: { x: -19, z: -8 },
+  hahn: { x: -40, z: 30 },
+  suppe: { x: -20, z: 29 },
+  schal: { x: 19, z: -8 },
+  wiege: { x: 40, z: 30 },
+  rauch: { x: 20, z: 29 },
+  flasche: { x: -45, z: -45 },
+  knopf: { x: 48, z: -50 },
+  traube: { x: 46, z: -30 },
 };
 
 export function stationOf(id: string): Spot {
@@ -59,21 +68,31 @@ export function besideOf(id: string): Spot {
   return { x: x + 2.4, z: z + 3.6 };
 }
 
+/** In dieser Reihenfolge führt der Weg an den Rätseln einer Gegend vorbei. Gespielt wird in jeder Reihenfolge. */
+const TOURS: Readonly<Record<number, readonly string[]>> = {
+  1: ['fisch', 'mund', 'turm', 'rose', 'nase', 'sonne', 'hahn', 'suppe'],
+  2: ['maus', 'schal', 'schuh', 'tuch', 'kopf', 'wanne', 'wiege', 'rauch'],
+  3: ['bruecke', 'glocke', 'flasche', 'fluegel', 'schluessel', 'knopf', 'traube', 'schatz'],
+};
+
 /** Umwege, damit kein Weg durch eine Rätselstelle führt: Zwischenpunkte hinter dem genannten Rätsel. */
 const DETOURS: Readonly<Record<string, readonly Spot[]>> = {
-  nase: [{ x: -53, z: 12 }],
-  kopf: [{ x: 53, z: 12 }],
+  fisch: [{ x: -22.5, z: 7 }],
+  rose: [{ x: -53, z: 12 }],
+  sonne: [{ x: -34, z: 33 }],
+  suppe: [{ x: -13, z: 31 }],
+  maus: [{ x: 22.5, z: 7 }],
+  tuch: [{ x: 53, z: 12 }],
+  wanne: [{ x: 34, z: 33 }],
+  rauch: [{ x: 13, z: 31 }],
   bruecke: [{ x: -16, z: -27 }],
-  glocke: [{ x: -21, z: -37 }],
-  schluessel: [{ x: 19, z: -35 }],
-  turm: [{ x: -22, z: 1 }],
-  schuh: [{ x: 22, z: 1 }],
+  knopf: [{ x: 52, z: -29 }],
 };
 
 /** Je Gegend ein Rundweg vom Startplatz an allen Rätseln vorbei. */
 export const PATHS: readonly (readonly Spot[])[] = CHAPTERS.map((chapter) => {
   const gate = chapter === 3 ? [START, { x: 0, z: -10 }] : [START];
-  return [...gate, ...puzzlesOf(chapter).flatMap((p) => [frontOf(p.id), ...(DETOURS[p.id] ?? [])]), ...[...gate].reverse()];
+  return [...gate, ...(TOURS[chapter] ?? []).flatMap((id) => [frontOf(id), ...(DETOURS[id] ?? [])]), ...[...gate].reverse()];
 });
 
 export type Region = 1 | 2 | 3;
@@ -145,7 +164,7 @@ export const DECOR: readonly Decor[] = (() => {
   const fraction = (): number => rng.next() / 2 ** 32;
   const between = (a: number, b: number): number => a + fraction() * (b - a);
   const list: Decor[] = [];
-  for (let i = 0; i < 1500 && list.length < 330; i++) {
+  for (let i = 0; i < 1700 && list.length < 370; i++) {
     const spot = { x: between(BOUNDS.left - 16, BOUNDS.right + 16), z: between(BOUNDS.back - 16, BOUNDS.front + 1) };
     const kinds = GROWS[regionOf(spot)];
     const kind = rng.pick(kinds);

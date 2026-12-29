@@ -1,6 +1,7 @@
 import { curve, eye, INK, pic } from './pic';
 import { PICTURES as known } from './pictures';
 import type { Art } from './svg';
+import { MORE_THINGS } from './things-more';
 
 /** Alle Dinge, in die sich etwas verwandeln kann. Jedes muss ohne Erklärung zu erkennen sein. */
 
@@ -240,6 +241,8 @@ export const THINGS: Readonly<Record<string, Art>> = {
   Spatz: spatz,
   Schatz: schatz,
   Latz: latz,
+  Zahn: known.zahn,
+  ...MORE_THINGS,
 };
 
 export const thingArt = (word: string): Art => {

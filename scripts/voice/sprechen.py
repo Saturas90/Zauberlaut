@@ -36,6 +36,7 @@ SOUNDS_LIKE = {"Muh": {"mu"}, "Buh": {"bu"}, "Laus": {"laos"}}
 SPELLED = {
     "Hase": "Haase", "Kase": "Kaase", "ase": "ahse", "ose": "ohse", "uch": "uhch", "Much": "Muhch", "Kuch": "Kuhch",
     "uh": "Uuh", "Muh": "Muuh", "Buh": "Buh.",
+    "al": "ahl", "Nal": "Nahl", "Ral": "Rahl", "iege": "ihge",
 }
 # Bilder des Mel-Spektrogramms, in denen "von", "bis" und "lang" in laute.json zählen.
 MEL_RATE, FRAME, WINDOW = 22050, 256, 1024
@@ -188,6 +189,9 @@ BEFORE = {
     "Buh": "Das Gespenst ruft",
     "Locke": "Das ist eine",
     "Rüssel": "Der Elefant hat einen",
+    "Wal": "Im Meer schwimmt ein",
+    "Schal": "Um den Hals trägt sie einen",
+    "Lauch": "In der Suppe ist",
 }
 
 

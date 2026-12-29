@@ -21,6 +21,14 @@ Kurz notiert: was entschieden wurde und warum.
 - **Umriss:** Er erscheint als dunkle Figur in einer Gedankenblase über Zausel, damit er das Ding in der Szene nicht verdeckt.
 - **Schluss:** Nach dem letzten Rätsel gratuliert Zausel und schlägt dann eine Pause vor.
 
+## Erweiterung auf 24 Rätsel
+
+- **Neun neue Rätsel, drei je Schwierigkeit.** Leicht (zwei Steine): Hund/Mund, Zahn/Hahn, Puppe/Suppe. Mittel (drei Steine): Wal/Schal, Ziege/Wiege, Bauch/Rauch. Schwer (zwei Plätze): Tasche/Flasche, Topf/Knopf, Taube/Traube.
+- **Neue stehen hinter den alten.** Gelöste Rätsel bleiben gelöst, und in jedem Kapitel ist das erste neue sofort offen. Der Pausenvorschlag kommt jetzt nach acht Rätseln je Kapitel.
+- **Die Welt ist nach vorn größer.** Der Weg jeder Gegend führt in eigener Reihenfolge an allen acht Stellen vorbei. Zeichen und Lichtsäule einer Stelle verschwinden, solange sie zwischen Kamera und Zausel stehen.
+- **Bildertest:** Von 19 neuen Bildern hieß nur die Bahn zuerst anders („Zug“). Statt Bahn ergibt der Stein dort jetzt das Quatschwort Mahn.
+- **Wild tippender Bot:** Seine Schrittgrenze stieg von 60.000 auf 200.000. Er springt oft zurück und braucht für 24 Rätsel bis zu 115.000 Schritte. Alle 1000 Läufe kommen ans Ziel.
+
 ## Bilder
 
 - **Bildertest:** Subagenten ohne Vorwissen benannten jedes Ding einzeln. Als bestanden gelten auch Zusammensetzungen und Verkleinerungen des Worts (Mülltonne, Badewanne, Lätzchen, Schneeflocke, Kleiderbügel).

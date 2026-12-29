@@ -23,7 +23,7 @@ Lichtstrahl und gelber Pfeil zeigen zum nächsten ungelösten Rätsel. Die Reihe
 3. Tipp auf einen Lautstein: Er sagt seinen Laut und ist ausgewählt.
 4. Tipp auf das Ding, oder den Stein daraufziehen: „F ... isch ... Fisch!“
 
-Falsche Steine ergeben etwas Lustiges, sonst passiert nichts. Nach Fehlversuchen helfen Stimme, Umriss und ein leuchtender Stein. Im dritten Kapitel gibt es meist zwei Plätze für Steine, etwa für B und R. Sind beide belegt, zaubert es von selbst. Gelöste Paare sammelt das Zauberbuch. Es gibt 15 Rätsel in drei Kapiteln, keine Punkte und keinen Zeitdruck.
+Falsche Steine ergeben etwas Lustiges, sonst passiert nichts. Nach Fehlversuchen helfen Stimme, Umriss und ein leuchtender Stein. Im dritten Kapitel gibt es meist zwei Plätze für Steine, etwa für B und R. Sind beide belegt, zaubert es von selbst. Gelöste Paare sammelt das Zauberbuch. Es gibt 24 Rätsel in drei Kapiteln, von leicht bis schwer, keine Punkte und keinen Zeitdruck.
 
 ## Für Eltern
 

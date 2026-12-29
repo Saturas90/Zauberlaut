@@ -43,6 +43,8 @@ describe('Zauberwelt', () => {
       }
     }
     expect(reachedStation(START)).toBeNull();
+    // Der Weg einer Gegend kommt an jedem ihrer Rätsel vorbei.
+    for (const { id, chapter } of PUZZLES) expect(PATHS[chapter - 1], id).toContainEqual(frontOf(id));
   });
 
   it('jedes Rätsel ist vom Start und von jedem anderen Rätsel aus mit geradem Loslaufen zu erreichen', () => {

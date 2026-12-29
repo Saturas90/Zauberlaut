@@ -2,14 +2,14 @@ import { describe, expect, test } from 'vitest';
 import { CHAPTERS, type Puzzle, puzzleById, PUZZLES, puzzlesOf, sequences, solutionOf } from '../../src/core/catalog';
 import { checkPuzzle } from '../../src/core/check';
 
-test('15 Rätsel in drei Kapiteln zu je fünf', () => {
-  expect(PUZZLES).toHaveLength(15);
-  for (const chapter of CHAPTERS) expect(puzzlesOf(chapter)).toHaveLength(5);
-  expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(15);
-  expect(PUZZLES.map((p) => p.slots)).toEqual([...Array<number>(10).fill(1), 2, 2, 2, 2, 1]);
+test('24 Rätsel in drei Kapiteln zu je acht', () => {
+  expect(PUZZLES).toHaveLength(24);
+  for (const chapter of CHAPTERS) expect(puzzlesOf(chapter)).toHaveLength(8);
+  expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(24);
+  expect(PUZZLES.map((p) => p.slots)).toEqual([...Array<number>(16).fill(1), 2, 2, 2, 2, 1, 2, 2, 2]);
 });
 
-test('die Rätsel entsprechen dem Auftrag', () => {
+test('die Rätsel entsprechen dem Auftrag und seiner Erweiterung', () => {
   const list = PUZZLES.map((p) => {
     const others = Object.values(p.results).flatMap((r) => (r.kind === 'word' && r.word !== p.from.word ? [r.word] : []));
     return `${p.from.word}-${p.to.word} ${[...p.stones].sort().join(' ')}${others.length ? ` | ${others.sort().join(' ')}` : ''}`;
@@ -20,16 +20,25 @@ test('die Rätsel entsprechen dem Auftrag', () => {
     'Hase-Nase K N',
     'Dose-Rose H R | Hose',
     'Wurm-Turm L T',
+    'Hund-Mund L M',
+    'Zahn-Hahn H M',
+    'Puppe-Suppe S W',
     'Haus-Maus F L M | Laus',
     'Kanne-Wanne L T W | Tanne',
     'Topf-Kopf K M Z | Zopf',
     'Buch-Tuch K M T',
     'Kuh-Schuh B M SCH | Buh Muh',
+    'Wal-Schal N R SCH',
+    'Ziege-Wiege K M W',
+    'Bauch-Rauch F L R | Lauch',
     'Lücke-Brücke B M R | Mücke',
     'Socke-Glocke F G L | Flocke Locke',
     'Hügel-Flügel B F L | Bügel',
     'Schüssel-Schlüssel L R SCH | Rüssel',
     'Spatz-Schatz L M SCH | Latz',
+    'Tasche-Flasche B F L',
+    'Topf-Knopf K N Z | Kopf Zopf',
+    'Taube-Traube R SCH T | Schraube',
   ]);
 });
 

@@ -141,18 +141,24 @@ test('Freischalten: der Reihe nach im Kapitel, das erste ist immer offen', () =>
   const open = (solved: string[], all = false): string[] => PUZZLES.filter((p) => isOpen(p, solved, all)).map((p) => p.id);
   expect(open([])).toEqual(['fisch', 'maus', 'bruecke']);
   expect(open(['fisch', 'maus', 'wanne'])).toEqual(['fisch', 'sonne', 'maus', 'wanne', 'kopf', 'bruecke']);
-  expect(open([], true)).toHaveLength(15);
+  expect(open([], true)).toHaveLength(24);
 });
 
 test('Reihenfolge und Kapitelende', () => {
   // Der Reihe nach gelöst, endet ein Kapitel mit seinem letzten Rätsel.
   const inOrder = PUZZLES.filter((p, i) => chapterDone(p, PUZZLES.slice(0, i + 1).map((q) => q.id)));
-  expect(inOrder.map((p) => p.id)).toEqual(['turm', 'schuh', 'schatz']);
+  expect(inOrder.map((p) => p.id)).toEqual(['suppe', 'rauch', 'traube']);
   // Kreuz und quer gelöst, endet es mit dem, das noch gefehlt hat.
-  expect(chapterDone(puzzleById('fisch'), ['sonne', 'nase', 'rose', 'turm'])).toBe(false);
-  expect(chapterDone(puzzleById('fisch'), ['sonne', 'nase', 'rose', 'turm', 'fisch'])).toBe(true);
-  expect(puzzleAfter(puzzleById('turm'))?.id).toBe('maus');
-  expect(puzzleAfter(puzzleById('schatz'))).toBeNull();
+  const others = ['sonne', 'nase', 'rose', 'turm', 'mund', 'hahn', 'suppe'];
+  expect(chapterDone(puzzleById('fisch'), others)).toBe(false);
+  expect(chapterDone(puzzleById('fisch'), [...others, 'fisch'])).toBe(true);
+  expect(puzzleAfter(puzzleById('turm'))?.id).toBe('mund');
+  expect(puzzleAfter(puzzleById('suppe'))?.id).toBe('maus');
+  expect(puzzleAfter(puzzleById('traube'))).toBeNull();
   expect(nextUnsolved(['fisch'])?.id).toBe('sonne');
   expect(nextUnsolved(PUZZLES.map((p) => p.id))).toBeNull();
+  // Wer die ersten 15 Rätsel schon gelöst hat, behält sie und bekommt als Nächstes die neuen.
+  const first = ['fisch', 'sonne', 'nase', 'rose', 'turm', 'maus', 'wanne', 'kopf', 'tuch', 'schuh', 'bruecke', 'glocke', 'fluegel', 'schluessel', 'schatz'];
+  expect(nextUnsolved(first)?.id).toBe('mund');
+  for (const id of ['mund', 'schal', 'flasche']) expect(isOpen(puzzleById(id), first, false), id).toBe(true);
 });

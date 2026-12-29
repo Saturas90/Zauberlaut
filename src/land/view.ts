@@ -452,6 +452,9 @@ export class LandView {
       wind.rotation.z = Math.sin(this.time * 4.3) * 0.12;
       wind.position.y = model.top + Math.sin(this.time * 2 + model.top) * 0.18;
       medal.rotation.y = Math.sin(this.time * 1.6 + model.top) * 0.8;
+      const clear = !this.blocks(stationOf(puzzle.id));
+      wind.visible = !solved && clear;
+      medal.visible = solved && clear;
       thing.rotation.z = solved ? 0 : Math.sin(this.time * 2.4 + model.top) * 0.09;
       thing.position.y = model.thing.at[1] + (solved ? Math.abs(Math.sin(this.time * 2.2 + model.top)) * 0.1 : 0);
       thing.scale.setScalar(model.thing.size);
@@ -483,7 +486,13 @@ export class LandView {
       this.arrow.position.copy(this.ground(this.at)).add(new Vector3(Math.sin(angle) * reach, 0.5, Math.cos(angle) * reach));
       this.arrow.rotation.y = angle;
       this.beam.rotation.y = this.time * 0.5;
+      this.beam.visible = !this.blocks(to);
     }
+  }
+
+  /** Steht diese Stelle zwischen Kamera und Zausel? Dann würden Lichtsäule und Zeichen die Sicht verdecken. */
+  private blocks({ x, z }: Spot): boolean {
+    return Math.abs(x - this.at.x) < 6 && z > this.at.z + 2 && z < this.at.z + CAMERA.z + 3;
   }
 
   private shoot(seconds: number): void {

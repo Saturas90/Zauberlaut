@@ -8,6 +8,7 @@
   "L": {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 32},
   "M": {"aus": "Mmmm.", "von": 46, "bis": 80, "lang": 34},
   "N": {"aus": "Nnnn.", "von": 74, "bis": 90, "lang": 32},
+  "P": {"aus": "Stopp.", "von": 85, "bis": 99},
   "R": {"aus": "Rad.", "von": 56, "bis": 61, "lang": 30},
   "S": {"aus": "Sonne.", "von": 54, "bis": 60, "lang": 32, "zischen": {"aus": "Ssss.", "von": 77, "bis": 95, "lang": 32}},
   "SCH": {"aus": "Schhh.", "von": 55, "bis": 70, "lang": 32},
@@ -20,5 +21,7 @@
   "GL": {"teile": [{"aus": "Waage.", "von": 80, "bis": 85}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 30}]},
   "FL": {"teile": [{"aus": "Ffff.", "von": 79, "bis": 97, "lang": 22}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 26}]},
   "SCHL": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Lampe.", "von": 54, "bis": 59, "lang": 26}]},
-  "SCHR": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Rad.", "von": 56, "bis": 61, "lang": 26}]}
+  "SCHR": {"teile": [{"aus": "Schhh.", "von": 55, "bis": 70, "lang": 22}, {"aus": "Rad.", "von": 56, "bis": 61, "lang": 26}]},
+  "KN": {"teile": [{"aus": "Sack.", "von": 82, "bis": 90}, {"aus": "Nnnn.", "von": 74, "bis": 90, "lang": 28}]},
+  "TR": {"teile": [{"aus": "Bett.", "von": 69, "bis": 77}, {"aus": "Rad.", "von": 56, "bis": 61, "lang": 28}]}
 }

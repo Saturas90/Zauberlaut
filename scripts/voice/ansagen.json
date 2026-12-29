@@ -3,7 +3,9 @@
     "Tisch", "Fisch", "Tonne", "Sonne", "Hase", "Nase", "Dose", "Rose", "Hose", "Wurm", "Turm",
     "Haus", "Maus", "Laus", "Kanne", "Wanne", "Tanne", "Topf", "Kopf", "Zopf", "Buch", "Tuch", "Kuh", "Schuh", "Muh", "Buh",
     "Lücke", "Brücke", "Mücke", "Socke", "Glocke", "Locke", "Flocke", "Hügel", "Flügel", "Bügel",
-    "Schüssel", "Schlüssel", "Rüssel", "Spatz", "Schatz", "Latz"
+    "Schüssel", "Schlüssel", "Rüssel", "Spatz", "Schatz", "Latz",
+    "Hund", "Mund", "Zahn", "Hahn", "Puppe", "Suppe", "Wal", "Schal", "Ziege", "Wiege", "Bauch", "Rauch", "Lauch",
+    "Tasche", "Flasche", "Knopf", "Taube", "Traube", "Schraube"
   ],
   "satz": {
     "fisch": "Nanu! Im Bach schwimmt ein Tisch.",
@@ -21,6 +23,15 @@
     "fluegel": "Nanu! Der Drache hat auf dem Rücken einen Hügel.",
     "schluessel": "Nanu! Im Türschloss steckt eine Schüssel.",
     "schatz": "Nanu! In der Truhe sitzt ein Spatz.",
+    "mund": "Nanu! Der Clown hat im Gesicht einen Hund.",
+    "hahn": "Nanu! Auf dem Misthaufen kräht ein Zahn.",
+    "suppe": "Nanu! Im Teller schwimmt eine Puppe.",
+    "schal": "Nanu! Die Giraffe trägt um den Hals einen Wal.",
+    "wiege": "Nanu! Das Baby schläft in einer Ziege.",
+    "rauch": "Nanu! Aus dem Schornstein kommt ein Bauch.",
+    "flasche": "Nanu! Das Lamm trinkt aus einer Tasche.",
+    "knopf": "Nanu! Der Bär hat an der Jacke einen Topf.",
+    "traube": "Nanu! Am Weinstock wächst eine Taube.",
     "anfang": "Ein Wirbelwind hat alles vertauscht! Zauberst du es wieder richtig?",
     "tausch": "Tausch den ersten Laut aus!",
     "laufen": "Tipp dahin, wo ich hinlaufen soll!",
@@ -31,10 +42,13 @@
   "reim": {
     "isch": ["T", "Tisch"], "onne": ["T", "Tonne"], "ase": ["N", "Nase"], "ose": ["D", "Dose"], "urm": ["T", "Turm"],
     "aus": ["M", "Maus"], "anne": ["K", "Kanne"], "opf": ["T", "Topf"], "uch": ["B", "Buch"], "uh": ["SCH", "Schuh"],
-    "ücke": ["BR", "Brücke"], "ocke": ["GL", "Glocke"], "ügel": ["FL", "Flügel"], "üssel": ["SCHL", "Schlüssel"], "atz": ["SCH", "Schatz"]
+    "ücke": ["BR", "Brücke"], "ocke": ["GL", "Glocke"], "ügel": ["FL", "Flügel"], "üssel": ["SCHL", "Schlüssel"], "atz": ["SCH", "Schatz"],
+    "und": ["M", "Mund"], "ahn": ["H", "Hahn"], "uppe": ["S", "Suppe"], "al": ["SCH", "Schal"], "iege": ["W", "Wiege"], "auch": ["R", "Rauch"],
+    "asche": ["FL", "Flasche"], "aube": ["TR", "Traube"]
   },
   "quatsch": [
     "Misch", "Lonne", "Kase", "Lurm", "Faus", "Lanne", "Mopf", "Much", "Kuch",
-    "Bücke", "Rücke", "Gocke", "Focke", "Fügel", "Lügel", "Blügel", "Lüssel", "Schrüssel", "Matz"
+    "Bücke", "Rücke", "Gocke", "Focke", "Fügel", "Lügel", "Blügel", "Lüssel", "Schrüssel", "Matz",
+    "Lund", "Mahn", "Wuppe", "Nal", "Ral", "Miege", "Kiege", "Fauch", "Fasche", "Lasche", "Basche", "Blasche", "Nopf", "Raube", "Schaube"
   ]
 }

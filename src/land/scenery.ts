@@ -2,7 +2,7 @@ import { CanvasTexture, Float32BufferAttribute, Mesh, MeshLambertMaterial, Plane
 import { BOUNDS, DECOR, heightAt, PATHS, type Spot, START, STATIONS } from '../core/land';
 import { Kit } from './kit';
 
-const FIELD = { left: -100, right: 100, back: -104, front: 46 } as const;
+const FIELD = { left: -100, right: 100, back: -104, front: 58 } as const;
 const WIDTH = FIELD.right - FIELD.left;
 const DEPTH = FIELD.front - FIELD.back;
 const PIXELS = 10;

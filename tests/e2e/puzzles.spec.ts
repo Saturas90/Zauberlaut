@@ -59,7 +59,7 @@ for (const puzzle of PUZZLES) {
   });
 }
 
-test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', async ({ page }) => {
+test('zu Fuß durch die Welt zu allen 24 Rätseln, mit Pausen und Schluss', async ({ page }) => {
   const errors = await openGame(page);
   await openLand(page);
   for (const [i, puzzle] of PUZZLES.entries()) {
@@ -68,7 +68,7 @@ test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', asyn
     await cast(page, solutionOf(puzzle));
     await phase(page, 'solved');
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-    if ((i + 1) % 5 === 0) {
+    if ((i + 1) % 8 === 0) {
       const rest = page.getByRole('region', { name: 'Pause machen?' });
       await expect(rest).toBeVisible();
       if (i === PUZZLES.length - 1) {
@@ -82,8 +82,8 @@ test('zu Fuß durch die Welt zu allen 15 Rätseln, mit Pausen und Schluss', asyn
   }
   await page.getByRole('button', { name: 'Alle Rätsel' }).click();
   await expect(page.getByRole('region', { name: 'Rätsel wählen' })).toBeVisible();
-  await expect(page.locator('.node.done')).toHaveCount(15);
-  expect((await saved(page)).solved).toHaveLength(15);
+  await expect(page.locator('.node.done')).toHaveCount(24);
+  expect((await saved(page)).solved).toHaveLength(24);
   expect(errors).toEqual([]);
 });
 

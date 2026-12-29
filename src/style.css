@@ -277,7 +277,8 @@ button:focus-visible {
 }
 
 .node {
-  --node: clamp(64px, 17vmin, 132px);
+  /* Acht Rätsel je Kapitel: quer drei nebeneinander, hoch vier. */
+  --node: clamp(64px, min(17vmin, 8.6vw), 132px);
   position: relative;
   width: var(--node);
   height: var(--node);
@@ -341,17 +342,18 @@ button:focus-visible {
   }
 
   .node {
-    --node: clamp(72px, 23vmin, 132px);
+    --node: clamp(64px, 18.5vmin, 132px);
   }
 }
 
-/* Auf Tablets passen alle fünf Rätsel eines Kapitels in eine Reihe. */
+/* Auf Tablets stehen die acht Rätsel eines Kapitels in zwei Reihen. */
 @media (orientation: portrait) and (min-width: 700px) {
   .node {
-    --node: min(16vw, 150px);
+    --node: min(14vw, 150px);
   }
 
   .chapter {
+    padding-inline: 12vw;
     gap: 1.6vw;
   }
 }

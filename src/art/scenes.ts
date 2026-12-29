@@ -175,6 +175,55 @@ const turm: Scene = {
   ],
 };
 
+const clown = (mouth: string): string =>
+  '<path d="M120 640C130 520 200 490 300 490S470 520 480 640Z" fill="#4a9df0"/><g fill="#ffd23d"><circle cx="190" cy="560" r="18"/><circle cx="410" cy="560" r="18"/></g><path d="M160 500L200 462L240 506L280 464L320 506L360 464L400 506L440 500L420 540H180Z" fill="#ff8fb1"/>' +
+  '<g fill="#ef5b52"><circle cx="112" cy="190" r="56"/><circle cx="96" cy="262" r="50"/><circle cx="140" cy="128" r="46"/><circle cx="488" cy="190" r="56"/><circle cx="504" cy="262" r="50"/><circle cx="460" cy="128" r="46"/></g><circle cx="300" cy="290" r="200" fill="#ffe6d2"/>' +
+  `<path d="M220 100L290 -60L380 96C330 76 270 78 220 100Z" fill="#7a5bd6"/><circle cx="290" cy="-62" r="24" fill="#ffd23d"/><g fill="#ffd23d"><circle cx="280" cy="54" r="13"/><circle cx="324" cy="66" r="11"/></g><g fill="#fff"><ellipse cx="222" cy="200" rx="46" ry="54"/><ellipse cx="378" cy="200" rx="46" ry="54"/></g>${eye(226, 208, 17)}${eye(374, 208, 17)}<g fill="#ff9a8a" opacity=".6"><circle cx="152" cy="306" r="30"/><circle cx="448" cy="306" r="30"/></g><circle cx="300" cy="266" r="38" fill="#ef3f4f"/><circle cx="288" cy="254" r="10" fill="#ffb3b8"/>${mouth}`;
+const mund: Scene = {
+  thing: { x: 300, y: 388, size: 170 },
+  places: { Mund: { x: 300, y: 384, size: 200 } },
+  alive: 'pulse',
+  layers: [
+    { body: `${meadow}<path d="M-1500 460C-900 420 -300 440 300 430S1500 440 2100 460V2100H-1500Z" fill="#94d070"/>` },
+    { when: 'before', body: clown(ink('M184 134L250 146M416 134L350 146', 9)) },
+    { when: 'after', body: clown(ink('M184 138C204 118 230 116 250 128M416 138C396 118 370 116 350 128', 9)) },
+    { front: true, when: 'after', move: 'float', body: [[40, 120, 30, '#ff8fb1'], [560, 90, 34, '#8fd3ff'], [20, 330, 26, '#ffd23d'], [580, 330, 26, '#8bdca8']].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('') + note(90, 40, 1.2) + note(500, 10, 1.1) },
+  ],
+};
+
+const hen = (x: number, y: number, s: number, flip = 1): string =>
+  `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})">${ink('M-8 40V62M12 40V62', 5, '#ffab2e')}<path d="M-50 -6C-60 -30 -40 -36 -30 -20C-10 -8 6 -14 14 -34C22 -54 48 -48 48 -28C50 10 40 44 4 44C-30 44 -46 24 -50 -6Z" fill="#fff" stroke="#d9cfe0" stroke-width="4"/><path d="M20 -48C18 -62 30 -62 32 -54C36 -64 48 -58 42 -46Z" fill="#e8344a"/><path d="M48 -32L64 -26L48 -20Z" fill="#ffb02e"/>${eye(38, -32, 4.5)}<path d="M-24 8C-10 0 10 6 12 18C0 28 -18 26 -24 8Z" fill="#ece6f2"/></g>`;
+const hahn: Scene = {
+  thing: { x: 300, y: 250, size: 230 },
+  places: { Hahn: { x: 300, y: 235, size: 280 } },
+  alive: 'hop',
+  layers: [
+    { body: `${meadow}<path d="M-1500 460C-900 420 -300 440 300 430S1500 440 2100 460V2100H-1500Z" fill="#94d070"/><circle cx="520" cy="60" r="56" fill="#ffd95c"/>${ink('M-120 440V340M-40 436V336M480 432V336M560 436V338M640 440V340', 16, '#d9a05c')}${ink('M-160 370H0M440 366H690M-160 410H0M440 404H690', 12, '#e0b27c')}` },
+    { body: `<path d="M30 590C70 500 130 480 170 420C200 370 250 356 300 356S400 370 430 420C470 480 530 500 570 590Z" fill="#b98a4a"/><path d="M30 590C70 500 130 480 170 420C260 470 340 520 570 590Z" fill="#a2753a"/>${curve('M200 410L240 430M330 380L372 396M270 460L310 446M400 470L440 480M130 540L176 524M230 540L280 556M350 530L398 520M460 550L500 566M170 480L200 500M300 400L330 420', '#ecc77a', 8)}` },
+    { when: 'before', body: hen(80, 560, 1) + hen(530, 566, 1, -1) + at(540, 440, 1, `${ink('M0 -20C0 -44 34 -44 30 -20C28 -6 12 -8 12 8', 7)}<circle cx="12" cy="24" r="5" fill="${INK}"/>`) },
+    { when: 'after', move: 'hop', front: true, body: hen(80, 550, 1) + hen(530, 556, 1, -1) },
+    { when: 'after', move: 'float', front: true, body: note(120, 130, 1.4) + note(70, 220, 1.1) + note(180, 60, 1) },
+    { front: true, body: tuft(200, 640, '#5fa846') + tuft(430, 640, '#5fa846') },
+  ],
+};
+
+const bear = (face: string): string =>
+  `<circle cx="196" cy="46" r="46" fill="#a9703f"/><circle cx="404" cy="46" r="46" fill="#a9703f"/><circle cx="196" cy="46" r="24" fill="#e6bd93"/><circle cx="404" cy="46" r="24" fill="#e6bd93"/><path d="M150 600C130 400 180 270 300 270S470 400 450 600Z" fill="#a9703f"/><ellipse cx="300" cy="146" rx="142" ry="126" fill="#b98050"/><ellipse cx="300" cy="190" rx="66" ry="50" fill="#f0d2ae"/><path d="M272 162C272 150 328 150 328 162C328 178 312 186 300 186S272 178 272 162Z" fill="${INK}"/>${eye(236, 126, 13)}${eye(364, 126, 13)}${face}`;
+const suppe: Scene = {
+  thing: { x: 300, y: 370, size: 240 },
+  places: { Suppe: { x: 300, y: 390, size: 270 } },
+  alive: 'pulse',
+  layers: [
+    { body: `${meadow}<path d="M-1500 460C-900 420 -300 440 300 430S1500 440 2100 460V2100H-1500Z" fill="#94d070"/>` },
+    { when: 'before', body: bear(`${frown(300, 220, 20)}${ink('M212 96L252 88M388 96L348 88', 8, '#7a4a26')}`) },
+    { when: 'after', body: bear(`${ink('M264 200C276 226 324 226 336 200', 7)}<path d="M284 216H316C316 246 284 246 284 216Z" fill="#f0708c"/>`) },
+    { body: '<path d="M-20 490H620L660 540H-60Z" fill="#fff"/><path d="M-60 536H660V600L620 640L580 600L540 640L500 600L460 640L420 600L380 640L340 600L300 640L260 600L220 640L180 600L140 640L100 600L60 640L20 600L-20 640L-60 600Z" fill="#ef6f6f"/>' },
+    { front: true, when: 'before', body: '<path d="M160 430H440C440 500 380 526 300 526S160 500 160 430Z" fill="#fff" stroke="#c3cbe0" stroke-width="6"/><path d="M176 456C230 486 370 486 424 456" fill="none" stroke="#5fb0ea" stroke-width="12"/>' },
+    { front: true, body: `${ink('M500 500L556 420', 12, '#9aa6c4')}<ellipse cx="566" cy="406" rx="18" ry="24" transform="rotate(34 566 406)" fill="#c4cde4"/><circle cx="150" cy="462" r="34" fill="#a9703f"/><circle cx="470" cy="476" r="34" fill="#a9703f"/>` },
+    { front: true, when: 'after', move: 'float', body: heart(110, 250, 1.3) + heart(490, 230, 1.1) + heart(520, 330, 0.8) },
+  ],
+};
+
 // --- Kapitel 2: Dorf --------------------------------------------------------
 
 const catBody =
@@ -264,6 +313,55 @@ const schuh: Scene = {
   ],
 };
 
+const giraffe = (face: string): string =>
+  '<path d="M120 640C120 520 200 470 300 470S480 520 480 640Z" fill="#ffc95c"/><path d="M236 180H364L392 520H208Z" fill="#ffc95c"/><g fill="#d98a35"><path d="M250 240L282 232L290 268L258 276ZM322 214L352 220L350 256L318 250ZM300 460L336 452L342 486L306 492ZM236 470L262 464L264 494L238 500ZM170 560L214 548L222 592L180 604ZM380 552L426 566L414 608L372 594ZM276 540L322 534L326 578L282 584Z"/></g>' +
+  `${ink('M262 -60V-112M338 -60V-112', 16, '#ffc95c')}<circle cx="262" cy="-118" r="19" fill="#a9672c"/><circle cx="338" cy="-118" r="19" fill="#a9672c"/><path d="M206 -26C150 -66 118 -36 128 -14C146 8 184 12 208 6ZM394 -26C450 -66 482 -36 472 -14C454 8 416 12 392 6Z" fill="#f2b23a"/><path d="M300 -80C364 -80 396 -40 392 20C390 60 380 80 378 110C376 160 344 184 300 184S224 160 222 110C220 80 210 60 208 20C204 -40 236 -80 300 -80Z" fill="#ffd57a"/><path d="M300 72C346 72 380 96 378 130C374 168 342 186 300 186S226 168 222 130C220 96 254 72 300 72Z" fill="#fff0d0"/><ellipse cx="272" cy="112" rx="8" ry="11" fill="#a9672c"/><ellipse cx="328" cy="112" rx="8" ry="11" fill="#a9672c"/>${eye(248, 8, 14)}${eye(352, 8, 14)}${face}`;
+const schal: Scene = {
+  thing: { x: 300, y: 374, size: 220 },
+  places: { Schal: { x: 300, y: 445, size: 270 } },
+  alive: 'sway',
+  layers: [
+    { body: `${village}<path d="M-1500 500C-900 470 -300 510 300 496S1500 470 2100 500V2100H-1500Z" fill="#9ccf73"/>` },
+    { when: 'before', move: 'sway', origin: [300, 600], body: `<g transform="translate(0 110)">${giraffe(`${frown(300, 156, 26)}${ink('M222 -26L262 -38M378 -26L338 -38', 8, '#a9672c')}`)}</g>${curve('M60 120C100 100 120 150 160 130M30 200C70 180 90 230 130 210M450 150C490 130 510 180 550 160M480 230C520 210 540 260 580 240', '#fff', 9)}` },
+    { when: 'after', body: `<g transform="translate(0 110)">${giraffe(ink('M264 144C276 170 324 170 336 144', 8))}<g fill="#ff9a8a" opacity=".6"><circle cx="226" cy="58" r="18"/><circle cx="374" cy="58" r="18"/></g></g>` },
+    // Der Hals steckt im Schal: Er läuft vor dem hinteren Rand in die Öffnung.
+    { front: true, when: 'after', body: '<g transform="translate(0 48)"><path d="M232 236H368L372 318C360 338 240 338 228 318Z" fill="#ffc95c"/><path d="M250 262L282 256L288 286L256 292ZM322 266L350 270L348 300L318 296Z" fill="#d98a35"/><path d="M222 190C226 226 260 246 300 246S374 226 378 190Z" fill="#fff0d0"/>' + ink('M264 206C276 232 324 232 336 206', 8) + '</g>' },
+    { front: true, when: 'after', move: 'pulse', origin: [300, 300], body: heart(110, 200, 1.4) + heart(500, 160, 1.2) + spark(90, 330, 1.2) + spark(520, 320, 1.3) },
+    { front: true, body: tuft(70, 640, '#5fa846') + tuft(530, 640, '#5fa846') },
+  ],
+};
+
+const baby = (x: number, y: number, face: string): string =>
+  at(x, y, 1, `<circle r="66" fill="#f6c9a4"/><circle cx="-64" cy="8" r="14" fill="#f6c9a4"/><circle cx="64" cy="8" r="14" fill="#f6c9a4"/><path d="M-68 -14C-64 -76 64 -76 68 -14C40 -34 -40 -34 -68 -14Z" fill="#8fc4ff"/><circle cy="-66" r="15" fill="#fff"/><g fill="#ff9a8a" opacity=".6"><circle cx="-38" cy="22" r="11"/><circle cx="38" cy="22" r="11"/></g>${face}`);
+const wiege: Scene = {
+  thing: { x: 300, y: 400, size: 330 },
+  places: { Wiege: { x: 300, y: 420, size: 370 } },
+  alive: 'sway',
+  layers: [
+    { body: `<rect x="-1500" y="-1300" width="3600" height="3400" fill="#ffe3c2"/>${[-9, -7, -5, -3, -1, 1, 3, 5, 7, 9].map((i) => `<rect x="${300 + i * 130 - 32}" y="-1300" width="64" height="1840" fill="#ffd9b0"/>`).join('')}<path d="M-1500 540H2100V2100H-1500Z" fill="#c98f5e"/><path d="M-1500 540H2100V556H-1500Z" fill="#fff6e8"/><ellipse cx="300" cy="600" rx="300" ry="46" fill="#7fb6e8"/><ellipse cx="300" cy="600" rx="240" ry="32" fill="#a5cff2"/>` },
+    { when: 'before', body: `<rect x="400" y="-40" width="200" height="200" rx="16" fill="#fff"/><rect x="416" y="-24" width="168" height="168" fill="#aee0ff"/><circle cx="470" cy="40" r="28" fill="#ffd23d"/>${ink('M500 -24V144M416 60H584', 10, '#fff')}` },
+    { when: 'after', body: `<rect x="400" y="-40" width="200" height="200" rx="16" fill="#fff"/><rect x="416" y="-24" width="168" height="168" fill="#33407a"/><path d="M462 6A34 34 0 1 0 494 60A40 40 0 0 1 462 6Z" fill="#ffe08a"/>${spark(550, 20, 0.7)}${spark(540, 110, 0.6)}${ink('M500 -24V144M416 60H584', 10, '#fff')}` },
+    { when: 'before', move: 'bob', body: `${baby(330, 230, `${ink('M-32 -8L-14 -2M32 -8L14 -2', 6)}<ellipse cy="32" rx="17" ry="15" fill="${INK}"/><ellipse cy="38" rx="9" ry="7" fill="#ef6f8b"/><path d="M-40 6C-34 18 -30 26 -38 30C-46 30 -46 20 -40 6ZM40 6C46 20 46 30 38 30C30 26 34 18 40 6Z" fill="#6fc0f0"/>`)}<path d="M264 300C280 280 380 280 396 300L410 360H250Z" fill="#ffd23d"/>` },
+    { when: 'after', body: `<g transform="rotate(-14 230 340)">${baby(236, 330, `${ink('M-34 -2C-28 6 -18 6 -12 -2M34 -2C28 6 18 6 12 -2', 6)}${smile(0, 24, 12)}`)}</g>` },
+    { front: true, when: 'after', move: 'float', body: `${curve('M330 200H366L330 240H366M396 140H424L396 172H424M450 220H474L450 246H474', '#6a5bd0', 9)}${heart(120, 170, 1.1)}` },
+  ],
+};
+
+const rauch: Scene = {
+  thing: { x: 330, y: 158, size: 220 },
+  places: { Rauch: { x: 330, y: 170, size: 270 }, Bauch: { x: 330, y: 158, size: 220 } },
+  alive: 'float',
+  layers: [
+    { body: `${village}<path d="M-1500 540C-900 510 -300 550 300 536S1500 510 2100 540V2100H-1500Z" fill="#9ccf73"/>` },
+    { front: true, body: `<g transform="translate(0 62)"><rect x="276" y="200" width="108" height="150" fill="#c2553f"/><rect x="262" y="186" width="136" height="34" rx="6" fill="#9b3f2d"/>${curve('M282 250H326M342 250H378M282 290H306M322 290H378', '#e39a84', 6)}<rect x="110" y="380" width="380" height="230" fill="#ffe7c2"/><path d="M60 396L190 250H410L540 396Z" fill="#7a63c0"/><path d="M60 396L190 250H410L540 396Z" fill="none" stroke="#5b46a0" stroke-width="10" stroke-linejoin="round"/>${curve('M190 300C205 316 220 316 235 300M260 300C275 316 290 316 305 300M330 300C345 316 360 316 375 300M150 346C165 362 180 362 195 346M220 346C235 362 250 362 265 346M290 346C305 362 320 362 335 346M360 346C375 362 390 362 405 346M430 346C442 360 454 360 464 350', '#a08ede', 7)}<rect x="262" y="480" width="86" height="130" rx="10" fill="#8a5434"/><circle cx="332" cy="548" r="7" fill="#ffd23d"/></g>` },
+    { front: true, when: 'before', body: `<rect x="146" y="502" width="76" height="76" rx="6" fill="#8fb4d9"/><rect x="386" y="502" width="76" height="76" rx="6" fill="#8fb4d9"/>${ink('M184 502V578M146 540H222M424 502V578M386 540H462', 7, '#fff')}` },
+    { front: true, when: 'after', body: `<rect x="146" y="502" width="76" height="76" rx="6" fill="#ffe27a"/><rect x="386" y="502" width="76" height="76" rx="6" fill="#ffe27a"/>${ink('M184 502V578M146 540H222M424 502V578M386 540H462', 7, '#fff')}${flower(70, 600, '#ff8fb1', 1)}${flower(540, 600, '#fff', 1)}` },
+    { front: true, when: 'after', move: 'fly', body: bird(90, 170, 1, '#4a9df0') + bird(540, 130, 0.9, '#ef6f5b') },
+    { when: 'before', move: 'bob', front: true, body: at(480, 180, 1.2, `${ink('M0 -20C0 -44 34 -44 30 -20C28 -6 12 -8 12 8', 7)}<circle cx="12" cy="24" r="5" fill="${INK}"/>`) },
+    { front: true, body: tuft(30, 640, '#5fa846') + tuft(570, 640, '#5fa846') },
+  ],
+};
+
 // --- Kapitel 3: Berg --------------------------------------------------------
 
 const wool = '<g fill="#fff" stroke="#c9c3d6" stroke-width="4"><circle cx="-34" cy="-6" r="22"/><circle cx="-10" cy="-22" r="24"/><circle cx="20" cy="-20" r="24"/><circle cx="38" cy="2" r="22"/><circle cx="12" cy="14" r="24"/><circle cx="-20" cy="14" r="22"/></g><circle cx="2" cy="-2" r="28" fill="#fff"/>';
@@ -347,8 +445,57 @@ const schatz: Scene = {
   ],
 };
 
+const lambSide = (face: string): string =>
+  `${ink('M330 470V590M400 480V600M480 480V600M540 470V590', 24, '#4a4048')}<g fill="#fff" stroke="#c9c3d6" stroke-width="7"><circle cx="340" cy="360" r="58"/><circle cx="410" cy="320" r="62"/><circle cx="490" cy="330" r="60"/><circle cx="548" cy="390" r="56"/><circle cx="500" cy="450" r="58"/><circle cx="420" cy="464" r="58"/><circle cx="346" cy="440" r="56"/></g><path d="M320 340H540V460H330Z" fill="#fff"/>` +
+  `<path d="M196 210C150 176 128 206 140 232C156 250 184 248 204 240ZM364 210C410 176 432 206 420 232C404 250 376 248 356 240Z" fill="#4a4048"/><ellipse cx="280" cy="256" rx="88" ry="104" fill="#5b5058"/><g fill="#fff" stroke="#c9c3d6" stroke-width="5"><circle cx="228" cy="172" r="30"/><circle cx="268" cy="152" r="34"/><circle cx="312" cy="156" r="32"/><circle cx="340" cy="184" r="24"/></g><path d="M224 176H342V188H224Z" fill="#fff"/><circle cx="250" cy="244" r="19" fill="#fff"/><circle cx="310" cy="244" r="19" fill="#fff"/>${face}`;
+const flasche: Scene = {
+  thing: { x: 200, y: 420, size: 210 },
+  places: { Flasche: { x: 196, y: 408, size: 230, turn: 38 } },
+  alive: 'bob',
+  layers: [
+    { body: `${mountains}<path d="M-1500 520C-900 490 -300 536 300 520S1500 490 2100 520V2100H-1500Z" fill="#7dba78"/><ellipse cx="400" cy="606" rx="210" ry="22" fill="#6aa566"/>` },
+    { when: 'before', body: lambSide(`${eye(246, 246, 10)}${eye(306, 246, 10)}${ink('M228 218L262 210M332 218L298 210', 7, '#2a2146')}<ellipse cx="270" cy="324" rx="15" ry="11" fill="#ef9ab0"/>`) },
+    { when: 'after', body: lambSide(`${ink('M236 246C242 256 258 256 264 246M296 246C302 256 318 256 324 246', 7)}<ellipse cx="270" cy="324" rx="15" ry="11" fill="#ef9ab0"/><g fill="#ff9a8a" opacity=".7"><circle cx="222" cy="292" r="14"/><circle cx="338" cy="292" r="14"/></g>`) },
+    { front: true, when: 'after', move: 'float', body: heart(110, 180, 1.4) + heart(470, 180, 1.1) + heart(70, 270, 0.9) },
+    { front: true, when: 'after', move: 'fly', body: butterfly(520, 120, 0.9, '#ff9a3d') },
+    { front: true, body: tuft(60, 640, '#5a9a5a') + tuft(560, 640, '#5a9a5a') + flower(60, 540, '#fff', 0.9) },
+  ],
+};
+
+const knopf: Scene = {
+  thing: { x: 300, y: 430, size: 170 },
+  places: { Knopf: { x: 300, y: 430, size: 130 } },
+  alive: 'pulse',
+  layers: [
+    { body: `${mountains}<path d="M-1500 560C-900 530 -300 576 300 560S1500 530 2100 560V2100H-1500Z" fill="#7dba78"/>` },
+    { when: 'before', body: `${bear(`${frown(300, 216, 18)}${ink('M212 96L252 88M388 96L348 88', 8, '#7a4a26')}`)}<path d="M166 300L96 500L150 530L190 420L180 660H270L250 300ZM434 300L504 500L450 530L410 420L420 660H330L350 300Z" fill="#4a8f5a"/><path d="M250 300L270 660M350 300L330 660" stroke="#35703f" stroke-width="9"/><path d="M190 284C230 262 370 262 410 284L380 330L300 306L220 330Z" fill="#5fae70"/><circle cx="118" cy="522" r="32" fill="#a9703f"/><circle cx="482" cy="522" r="32" fill="#a9703f"/>` },
+    { when: 'after', body: `${bear(`${ink('M264 200C276 226 324 226 336 200', 7)}<path d="M284 216H316C316 246 284 246 284 216Z" fill="#f0708c"/>`)}<path d="M166 300L96 500L150 530L190 420L180 660H420L410 420L450 530L504 500L434 300Z" fill="#4a8f5a"/><path d="M300 306V660" stroke="#35703f" stroke-width="9"/><path d="M190 284C230 262 370 262 410 284L380 330L300 306L220 330Z" fill="#5fae70"/>${ink('M206 560H262M338 560H394', 9, '#35703f')}<circle cx="118" cy="522" r="32" fill="#a9703f"/><circle cx="482" cy="522" r="32" fill="#a9703f"/>` },
+    { front: true, when: 'after', move: 'pulse', origin: [300, 400], body: spark(110, 250, 1.4) + spark(500, 240, 1.5) + spark(80, 400, 1) + spark(530, 400, 1.1) },
+    { front: true, when: 'after', move: 'fly', body: bird(80, 120, 0.9, '#ffb347') + butterfly(530, 90, 0.9, '#ff8fb1') },
+  ],
+};
+
+const vineLeaf = (x: number, y: number, s: number, turn: number): string =>
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path d="M0 40C-14 30 -40 40 -44 20C-60 10 -50 -10 -38 -10C-40 -34 -16 -36 -10 -24C-4 -44 14 -40 12 -24C30 -34 44 -20 36 -6C54 -4 54 18 42 22C38 40 14 32 0 40Z" fill="#4fae45"/>${curve('M0 40V-20M0 14L-28 2M0 14L26 2', '#2f7a34', 4)}</g>`;
+const hedgehog = (face: string): string =>
+  at(500, 540, 1, `<path d="M-60 40C-80 -10 -50 -70 10 -70C60 -70 90 -30 86 20L80 46Z" fill="#7a5236"/>${curve('M-40 -44L-54 -66M-14 -62L-20 -88M16 -70L18 -96M44 -62L54 -86M66 -44L84 -62M80 -18L102 -28M86 10L108 8M0 -30L-6 -50M30 -34L34 -56M56 -14L72 -28M20 -4L24 -24M52 14L70 6', '#4f3220', 8)}<path d="M-30 46C-90 46 -112 30 -106 16C-94 0 -64 -30 -34 -28C-10 -20 -8 30 -30 46Z" fill="#f0d2ae"/><circle cx="-106" cy="14" r="10" fill="${INK}"/>${face}${ink('M-30 48V60M50 46V60', 12, '#c98f5e')}`);
+const traube: Scene = {
+  thing: { x: 290, y: 300, size: 220 },
+  places: { Traube: { x: 290, y: 318, size: 260 }, Taube: { x: 290, y: 300, size: 230 } },
+  alive: 'swing',
+  layers: [
+    { body: `${mountains}<path d="M-1500 540C-900 510 -300 556 300 540S1500 510 2100 540V2100H-1500Z" fill="#a9c47a"/>${ink('M-1500 330H2100M-1500 200H2100', 6, '#8f8a9c')}${[-560, -260, 700, 1000].map((x) => `${ink(`M${x} 560V170`, 18, '#a9703f')}${vineLeaf(x - 40, 250, 1, -20)}${vineLeaf(x + 46, 210, 1.1, 30)}${vineLeaf(x + 30, 340, 0.9, 60)}${vineLeaf(x - 46, 380, 0.9, -40)}`).join('')}` },
+    { body: `${ink('M70 590C90 480 40 400 80 300C110 210 100 150 180 130C300 100 420 120 520 150', 26, '#7a4f2c')}${ink('M290 116V190', 10, '#7a4f2c')}${ink('M520 150C560 160 580 200 550 210C530 214 530 190 546 190M100 330C140 330 150 300 130 296', 7, '#5f9a3a')}${vineLeaf(120, 200, 1.2, -30)}${vineLeaf(200, 100, 1.2, 10)}${vineLeaf(390, 90, 1.3, 20)}${vineLeaf(470, 180, 1.1, 60)}${vineLeaf(60, 400, 1.1, -60)}${vineLeaf(540, 110, 1, 40)}` },
+    { front: true, when: 'before', body: hedgehog(`${eye(-62, 0, 7)}${ink('M-84 30C-78 24 -70 24 -64 30', 5)}`) },
+    { front: true, when: 'after', move: 'hop', body: hedgehog(`${eye(-62, 0, 7)}<path d="M-88 24C-78 32 -66 32 -58 22C-58 42 -86 44 -88 24Z" fill="#c94a68"/>`) },
+    { front: true, when: 'after', move: 'fly', body: bee(120, 100, 1) + butterfly(480, 330, 0.9, '#a24de8') + heart(440, 410, 0.9) },
+    { front: true, body: tuft(190, 640, '#5a9a5a') + tuft(330, 646, '#5a9a5a') },
+  ],
+};
+
 export const SCENES: Readonly<Record<string, Scene>> = {
   fisch, sonne, nase, rose, turm, maus, wanne, kopf, tuch, schuh, bruecke, glocke, fluegel, schluessel, schatz,
+  mund, hahn, suppe, schal, wiege, rauch, flasche, knopf, traube,
 };
 
 export function placeOf(scene: Scene, word: string): Place {

@@ -47,7 +47,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
 
   test(`Bilder ${size}, übrige Bildschirme`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await seedSave(page, { unlockAll: true, solved: PUZZLES.filter((p, i) => i < 7 || (p.chapter === 3 && p.id !== 'schatz')).map((p) => p.id) });
+    await seedSave(page, { unlockAll: true, solved: PUZZLES.filter((p, i) => i < 10 || (p.chapter === 3 && p.id !== 'schatz')).map((p) => p.id) });
     const errors = await openGame(page);
     await shot(page, size, '01-start');
     await page.getByRole('button', { name: 'Zauberbuch' }).first().click();

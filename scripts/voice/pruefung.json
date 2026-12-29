@@ -69,6 +69,13 @@
     "spitze": 0.529,
     "geprueft": false
   },
+  "laut-kn": {
+    "text": "KN",
+    "sekunden": 0.37,
+    "lautstaerke": 0.108,
+    "spitze": 0.46,
+    "geprueft": false
+  },
   "laut-l": {
     "text": "L",
     "sekunden": 0.37,
@@ -88,6 +95,13 @@
     "sekunden": 0.37,
     "lautstaerke": 0.109,
     "spitze": 0.31,
+    "geprueft": false
+  },
+  "laut-p": {
+    "text": "P",
+    "sekunden": 0.16,
+    "lautstaerke": 0.09,
+    "spitze": 0.449,
     "geprueft": false
   },
   "laut-r": {
@@ -139,6 +153,13 @@
     "spitze": 0.369,
     "geprueft": false
   },
+  "laut-tr": {
+    "text": "TR",
+    "sekunden": 0.37,
+    "lautstaerke": 0.09,
+    "spitze": 0.45,
+    "geprueft": false
+  },
   "laut-w": {
     "text": "W",
     "sekunden": 0.35,
@@ -153,6 +174,22 @@
     "spitze": 0.645,
     "geprueft": false
   },
+  "reim-ahn": {
+    "text": "ahn",
+    "sekunden": 0.34,
+    "lautstaerke": 0.2,
+    "spitze": 0.745,
+    "geprueft": false,
+    "gehoert": "H + ahn: hahn (1/10 als Hahn verstanden)"
+  },
+  "reim-al": {
+    "text": "al",
+    "sekunden": 0.34,
+    "lautstaerke": 0.2,
+    "spitze": 0.816,
+    "geprueft": false,
+    "gehoert": "SCH + al: schal (6/10 als Schal verstanden)"
+  },
   "reim-anne": {
     "text": "anne",
     "sekunden": 0.36,
@@ -160,6 +197,14 @@
     "spitze": 0.95,
     "geprueft": false,
     "gehoert": "K + anne: anne (0/10 als Kanne verstanden)"
+  },
+  "reim-asche": {
+    "text": "asche",
+    "sekunden": 0.42,
+    "lautstaerke": 0.168,
+    "spitze": 0.95,
+    "geprueft": false,
+    "gehoert": "FL + asche: flasche (10/10 als Flasche verstanden)"
   },
   "reim-ase": {
     "text": "ase",
@@ -177,6 +222,22 @@
     "geprueft": false,
     "gehoert": "SCH + atz: az (0/10 als Schatz verstanden)"
   },
+  "reim-aube": {
+    "text": "aube",
+    "sekunden": 0.42,
+    "lautstaerke": 0.2,
+    "spitze": 0.675,
+    "geprueft": false,
+    "gehoert": "TR + aube: raupe (0/10 als Traube verstanden)"
+  },
+  "reim-auch": {
+    "text": "auch",
+    "sekunden": 0.4,
+    "lautstaerke": 0.2,
+    "spitze": 0.662,
+    "geprueft": false,
+    "gehoert": "R + auch: auch (0/10 als Rauch verstanden)"
+  },
   "reim-aus": {
     "text": "aus",
     "sekunden": 0.42,
@@ -184,6 +245,14 @@
     "spitze": 0.811,
     "geprueft": false,
     "gehoert": "M + aus: hm aus (0/10 als Maus verstanden)"
+  },
+  "reim-iege": {
+    "text": "iege",
+    "sekunden": 0.4,
+    "lautstaerke": 0.2,
+    "spitze": 0.589,
+    "geprueft": false,
+    "gehoert": "W + iege: egal (0/10 als Wiege verstanden)"
   },
   "reim-isch": {
     "text": "isch",
@@ -265,6 +334,22 @@
     "geprueft": false,
     "gehoert": "SCH + uh: schuh (7/10 als Schuh verstanden)"
   },
+  "reim-und": {
+    "text": "und",
+    "sekunden": 0.41,
+    "lautstaerke": 0.2,
+    "spitze": 0.726,
+    "geprueft": false,
+    "gehoert": "M + und: hm und (0/10 als Mund verstanden)"
+  },
+  "reim-uppe": {
+    "text": "uppe",
+    "sekunden": 0.41,
+    "lautstaerke": 0.2,
+    "spitze": 0.685,
+    "geprueft": false,
+    "gehoert": "S + uppe: oper (0/10 als Suppe verstanden)"
+  },
   "reim-urm": {
     "text": "urm",
     "sekunden": 0.38,
@@ -313,6 +398,16 @@
     "sicherheit": 0.93,
     "verstanden": "3/9"
   },
+  "satz-flasche": {
+    "text": "Nanu! Das Lamm trinkt aus einer Tasche.",
+    "sekunden": 2.39,
+    "lautstaerke": 0.178,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "nanu das lamm trinkt aus einer tasche",
+    "sicherheit": 0.96,
+    "verstanden": "3/9"
+  },
   "satz-fluegel": {
     "text": "Nanu! Der Drache hat auf dem Rücken einen Hügel.",
     "sekunden": 3.7,
@@ -332,6 +427,26 @@
     "gehoert": "nanu im kirchturm hängt eine socke",
     "sicherheit": 0.98,
     "verstanden": "5/9"
+  },
+  "satz-hahn": {
+    "text": "Nanu! Auf dem Misthaufen kräht ein Zahn.",
+    "sekunden": 2.93,
+    "lautstaerke": 0.2,
+    "spitze": 0.824,
+    "geprueft": true,
+    "gehoert": "nanu auf dem misthaufen kräht ein zahn",
+    "sicherheit": 0.87,
+    "verstanden": "7/9"
+  },
+  "satz-knopf": {
+    "text": "Nanu! Der Bär hat an der Jacke einen Topf.",
+    "sekunden": 3.05,
+    "lautstaerke": 0.2,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "nanu der bär hat an der jacke einen topf",
+    "sicherheit": 0.93,
+    "verstanden": "3/9"
   },
   "satz-kopf": {
     "text": "Nanu! Die Vogelscheuche hat obendrauf einen Topf.",
@@ -363,6 +478,16 @@
     "sicherheit": 0.96,
     "verstanden": "1/9"
   },
+  "satz-mund": {
+    "text": "Nanu! Der Clown hat im Gesicht einen Hund.",
+    "sekunden": 2.45,
+    "lautstaerke": 0.2,
+    "spitze": 0.871,
+    "geprueft": true,
+    "gehoert": "nanu der clown hat im gesicht einen hund",
+    "sicherheit": 0.95,
+    "verstanden": "5/9"
+  },
   "satz-nase": {
     "text": "Nanu! Der Schneemann hat im Gesicht einen Hasen.",
     "sekunden": 3.03,
@@ -383,6 +508,16 @@
     "sicherheit": 0.93,
     "verstanden": "6/9"
   },
+  "satz-rauch": {
+    "text": "Nanu! Aus dem Schornstein kommt ein Bauch.",
+    "sekunden": 3.3,
+    "lautstaerke": 0.2,
+    "spitze": 0.779,
+    "geprueft": true,
+    "gehoert": "nanu aus dem schornstein kommt ein bauch",
+    "sicherheit": 0.98,
+    "verstanden": "2/9"
+  },
   "satz-rose": {
     "text": "Nanu! Auf dem Blumenstiel sitzt eine Dose.",
     "sekunden": 3.42,
@@ -392,6 +527,16 @@
     "gehoert": "nanu auf dem blumen stiel sitzt eine dose",
     "sicherheit": 0.85,
     "verstanden": "1/24"
+  },
+  "satz-schal": {
+    "text": "Nanu! Die Giraffe trägt um den Hals einen Wal.",
+    "sekunden": 3.45,
+    "lautstaerke": 0.2,
+    "spitze": 0.928,
+    "geprueft": true,
+    "gehoert": "nanu die giraffe trägt um den hals einen wal",
+    "sicherheit": 0.93,
+    "verstanden": "2/9"
   },
   "satz-schatz": {
     "text": "Nanu! In der Truhe sitzt ein Spatz.",
@@ -443,6 +588,16 @@
     "sicherheit": 0.98,
     "verstanden": "9/9"
   },
+  "satz-suppe": {
+    "text": "Nanu! Im Teller schwimmt eine Puppe.",
+    "sekunden": 2.6,
+    "lautstaerke": 0.2,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "nanu im teller schwimmt eine puppe",
+    "sicherheit": 0.92,
+    "verstanden": "1/9"
+  },
   "satz-tausch": {
     "text": "Tausch den ersten Laut aus!",
     "sekunden": 1.29,
@@ -452,6 +607,16 @@
     "gehoert": "tausch den ersten laut aus",
     "sicherheit": 0.97,
     "verstanden": "6/9"
+  },
+  "satz-traube": {
+    "text": "Nanu! Am Weinstock wächst eine Taube.",
+    "sekunden": 3.15,
+    "lautstaerke": 0.2,
+    "spitze": 0.8,
+    "geprueft": true,
+    "gehoert": "nanu am weinstock wächst eine taube",
+    "sicherheit": 0.93,
+    "verstanden": "1/9"
   },
   "satz-tuch": {
     "text": "Nanu! Auf der Wäscheleine hängt ein Buch.",
@@ -482,6 +647,40 @@
     "gehoert": "nanu das schwein badet in einer kanne",
     "sicherheit": 0.92,
     "verstanden": "6/9"
+  },
+  "satz-wiege": {
+    "text": "Nanu! Das Baby schläft in einer Ziege.",
+    "sekunden": 2.47,
+    "lautstaerke": 0.2,
+    "spitze": 0.845,
+    "geprueft": true,
+    "gehoert": "nanu das baby schläft in einer ziege",
+    "sicherheit": 0.95,
+    "verstanden": "4/9"
+  },
+  "wort-basche": {
+    "text": "Basche",
+    "sekunden": 0.42,
+    "lautstaerke": 0.2,
+    "spitze": 0.905,
+    "geprueft": false
+  },
+  "wort-bauch": {
+    "text": "Bauch",
+    "sekunden": 0.43,
+    "lautstaerke": 0.2,
+    "spitze": 0.748,
+    "geprueft": true,
+    "gehoert": "bauch",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
+  },
+  "wort-blasche": {
+    "text": "Blasche",
+    "sekunden": 0.47,
+    "lautstaerke": 0.177,
+    "spitze": 0.95,
+    "geprueft": false
   },
   "wort-bluegel": {
     "text": "Blügel",
@@ -547,6 +746,20 @@
     "sicherheit": 1.0,
     "verstanden": "9/9"
   },
+  "wort-fasche": {
+    "text": "Fasche",
+    "sekunden": 0.43,
+    "lautstaerke": 0.192,
+    "spitze": 0.95,
+    "geprueft": false
+  },
+  "wort-fauch": {
+    "text": "Fauch",
+    "sekunden": 0.4,
+    "lautstaerke": 0.2,
+    "spitze": 0.656,
+    "geprueft": false
+  },
   "wort-faus": {
     "text": "Faus",
     "sekunden": 0.41,
@@ -563,6 +776,16 @@
     "gehoert": "fisch",
     "sicherheit": 0.78,
     "verstanden": "24/24"
+  },
+  "wort-flasche": {
+    "text": "Flasche",
+    "sekunden": 0.55,
+    "lautstaerke": 0.2,
+    "spitze": 0.878,
+    "geprueft": true,
+    "gehoert": "flasche",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
   },
   "wort-flocke": {
     "text": "Flocke",
@@ -615,6 +838,16 @@
     "spitze": 0.697,
     "geprueft": false
   },
+  "wort-hahn": {
+    "text": "Hahn",
+    "sekunden": 0.44,
+    "lautstaerke": 0.2,
+    "spitze": 0.805,
+    "geprueft": true,
+    "gehoert": "hahn",
+    "sicherheit": 0.48,
+    "verstanden": "24/24"
+  },
   "wort-hase": {
     "text": "Hase",
     "sekunden": 0.6,
@@ -655,6 +888,16 @@
     "sicherheit": 1.0,
     "verstanden": "9/9"
   },
+  "wort-hund": {
+    "text": "Hund",
+    "sekunden": 0.37,
+    "lautstaerke": 0.2,
+    "spitze": 0.563,
+    "geprueft": true,
+    "gehoert": "hund",
+    "sicherheit": 0.89,
+    "verstanden": "8/9"
+  },
   "wort-kanne": {
     "text": "Kanne",
     "sekunden": 0.36,
@@ -671,6 +914,23 @@
     "lautstaerke": 0.191,
     "spitze": 0.95,
     "geprueft": false
+  },
+  "wort-kiege": {
+    "text": "Kiege",
+    "sekunden": 0.43,
+    "lautstaerke": 0.2,
+    "spitze": 0.676,
+    "geprueft": false
+  },
+  "wort-knopf": {
+    "text": "Knopf",
+    "sekunden": 0.48,
+    "lautstaerke": 0.2,
+    "spitze": 0.579,
+    "geprueft": true,
+    "gehoert": "knopf",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
   },
   "wort-kopf": {
     "text": "Kopf",
@@ -706,6 +966,13 @@
     "spitze": 0.95,
     "geprueft": false
   },
+  "wort-lasche": {
+    "text": "Lasche",
+    "sekunden": 0.48,
+    "lautstaerke": 0.181,
+    "spitze": 0.95,
+    "geprueft": false
+  },
   "wort-latz": {
     "text": "Latz",
     "sekunden": 0.49,
@@ -714,6 +981,16 @@
     "geprueft": true,
     "gehoert": "latz",
     "sicherheit": 0.94,
+    "verstanden": "9/9"
+  },
+  "wort-lauch": {
+    "text": "Lauch",
+    "sekunden": 0.49,
+    "lautstaerke": 0.2,
+    "spitze": 0.857,
+    "geprueft": true,
+    "gehoert": "lauch",
+    "sicherheit": 1.0,
     "verstanden": "9/9"
   },
   "wort-laus": {
@@ -767,11 +1044,25 @@
     "spitze": 0.618,
     "geprueft": false
   },
+  "wort-lund": {
+    "text": "Lund",
+    "sekunden": 0.38,
+    "lautstaerke": 0.2,
+    "spitze": 0.629,
+    "geprueft": false
+  },
   "wort-lurm": {
     "text": "Lurm",
     "sekunden": 0.4,
     "lautstaerke": 0.2,
     "spitze": 0.632,
+    "geprueft": false
+  },
+  "wort-mahn": {
+    "text": "Mahn",
+    "sekunden": 0.37,
+    "lautstaerke": 0.2,
+    "spitze": 0.673,
     "geprueft": false
   },
   "wort-matz": {
@@ -790,6 +1081,13 @@
     "gehoert": "maus",
     "sicherheit": 0.8,
     "verstanden": "24/24"
+  },
+  "wort-miege": {
+    "text": "Miege",
+    "sekunden": 0.42,
+    "lautstaerke": 0.2,
+    "spitze": 0.558,
+    "geprueft": false
   },
   "wort-misch": {
     "text": "Misch",
@@ -832,6 +1130,23 @@
     "sicherheit": 1.0,
     "verstanden": "24/24"
   },
+  "wort-mund": {
+    "text": "Mund",
+    "sekunden": 0.4,
+    "lautstaerke": 0.2,
+    "spitze": 0.608,
+    "geprueft": true,
+    "gehoert": "mund",
+    "sicherheit": 0.86,
+    "verstanden": "9/9"
+  },
+  "wort-nal": {
+    "text": "Nal",
+    "sekunden": 0.44,
+    "lautstaerke": 0.2,
+    "spitze": 0.797,
+    "geprueft": false
+  },
   "wort-nase": {
     "text": "Nase",
     "sekunden": 0.58,
@@ -841,6 +1156,47 @@
     "gehoert": "nase",
     "sicherheit": 0.99,
     "verstanden": "9/9"
+  },
+  "wort-nopf": {
+    "text": "Nopf",
+    "sekunden": 0.38,
+    "lautstaerke": 0.2,
+    "spitze": 0.68,
+    "geprueft": false
+  },
+  "wort-puppe": {
+    "text": "Puppe",
+    "sekunden": 0.53,
+    "lautstaerke": 0.2,
+    "spitze": 0.707,
+    "geprueft": true,
+    "gehoert": "puppe",
+    "sicherheit": 0.98,
+    "verstanden": "9/9"
+  },
+  "wort-ral": {
+    "text": "Ral",
+    "sekunden": 0.44,
+    "lautstaerke": 0.2,
+    "spitze": 0.772,
+    "geprueft": false
+  },
+  "wort-raube": {
+    "text": "Raube",
+    "sekunden": 0.44,
+    "lautstaerke": 0.2,
+    "spitze": 0.752,
+    "geprueft": false
+  },
+  "wort-rauch": {
+    "text": "Rauch",
+    "sekunden": 0.45,
+    "lautstaerke": 0.2,
+    "spitze": 0.773,
+    "geprueft": true,
+    "gehoert": "rauch",
+    "sicherheit": 1.0,
+    "verstanden": "8/9"
   },
   "wort-rose": {
     "text": "Rose",
@@ -869,6 +1225,16 @@
     "sicherheit": 0.9,
     "verstanden": "2/24"
   },
+  "wort-schal": {
+    "text": "Schal",
+    "sekunden": 0.42,
+    "lautstaerke": 0.166,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "schal",
+    "sicherheit": 0.92,
+    "verstanden": "2/9"
+  },
   "wort-schatz": {
     "text": "Schatz",
     "sekunden": 0.6,
@@ -879,6 +1245,13 @@
     "sicherheit": 0.99,
     "verstanden": "9/9"
   },
+  "wort-schaube": {
+    "text": "Schaube",
+    "sekunden": 0.48,
+    "lautstaerke": 0.2,
+    "spitze": 0.77,
+    "geprueft": false
+  },
   "wort-schluessel": {
     "text": "Schlüssel",
     "sekunden": 0.57,
@@ -887,6 +1260,16 @@
     "geprueft": true,
     "gehoert": "schlüssel",
     "sicherheit": 1.0,
+    "verstanden": "9/9"
+  },
+  "wort-schraube": {
+    "text": "Schraube",
+    "sekunden": 0.53,
+    "lautstaerke": 0.2,
+    "spitze": 0.737,
+    "geprueft": true,
+    "gehoert": "schraube",
+    "sicherheit": 0.97,
     "verstanden": "9/9"
   },
   "wort-schruessel": {
@@ -946,6 +1329,16 @@
     "sicherheit": 1.0,
     "verstanden": "9/9"
   },
+  "wort-suppe": {
+    "text": "Suppe",
+    "sekunden": 0.34,
+    "lautstaerke": 0.2,
+    "spitze": 0.569,
+    "geprueft": true,
+    "gehoert": "suppe",
+    "sicherheit": 0.87,
+    "verstanden": "5/12"
+  },
   "wort-tanne": {
     "text": "Tanne",
     "sekunden": 0.45,
@@ -954,6 +1347,26 @@
     "geprueft": true,
     "gehoert": "tanne",
     "sicherheit": 0.92,
+    "verstanden": "9/9"
+  },
+  "wort-tasche": {
+    "text": "Tasche",
+    "sekunden": 0.52,
+    "lautstaerke": 0.181,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "tasche",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
+  },
+  "wort-taube": {
+    "text": "Taube",
+    "sekunden": 0.49,
+    "lautstaerke": 0.2,
+    "spitze": 0.806,
+    "geprueft": true,
+    "gehoert": "taube",
+    "sicherheit": 0.79,
     "verstanden": "9/9"
   },
   "wort-tisch": {
@@ -986,6 +1399,16 @@
     "sicherheit": 0.99,
     "verstanden": "9/9"
   },
+  "wort-traube": {
+    "text": "Traube",
+    "sekunden": 0.54,
+    "lautstaerke": 0.2,
+    "spitze": 0.752,
+    "geprueft": true,
+    "gehoert": "traube",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
+  },
   "wort-tuch": {
     "text": "Tuch",
     "sekunden": 0.48,
@@ -1006,6 +1429,16 @@
     "sicherheit": 0.91,
     "verstanden": "9/9"
   },
+  "wort-wal": {
+    "text": "Wal",
+    "sekunden": 0.37,
+    "lautstaerke": 0.2,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "im meer schwimmt ein wal",
+    "sicherheit": 0.86,
+    "verstanden": "9/24"
+  },
   "wort-wanne": {
     "text": "Wanne",
     "sekunden": 0.41,
@@ -1016,6 +1449,23 @@
     "sicherheit": 1.0,
     "verstanden": "9/9"
   },
+  "wort-wiege": {
+    "text": "Wiege",
+    "sekunden": 0.43,
+    "lautstaerke": 0.2,
+    "spitze": 0.674,
+    "geprueft": true,
+    "gehoert": "wiege",
+    "sicherheit": 0.95,
+    "verstanden": "5/9"
+  },
+  "wort-wuppe": {
+    "text": "Wuppe",
+    "sekunden": 0.46,
+    "lautstaerke": 0.2,
+    "spitze": 0.744,
+    "geprueft": false
+  },
   "wort-wurm": {
     "text": "Wurm",
     "sekunden": 0.38,
@@ -1025,6 +1475,26 @@
     "gehoert": "wurm",
     "sicherheit": 1.0,
     "verstanden": "6/9"
+  },
+  "wort-zahn": {
+    "text": "Zahn",
+    "sekunden": 0.38,
+    "lautstaerke": 0.2,
+    "spitze": 0.95,
+    "geprueft": true,
+    "gehoert": "zahn",
+    "sicherheit": 0.94,
+    "verstanden": "9/9"
+  },
+  "wort-ziege": {
+    "text": "Ziege",
+    "sekunden": 0.57,
+    "lautstaerke": 0.2,
+    "spitze": 0.719,
+    "geprueft": true,
+    "gehoert": "ziege",
+    "sicherheit": 1.0,
+    "verstanden": "9/9"
   },
   "wort-zopf": {
     "text": "Zopf",

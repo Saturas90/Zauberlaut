@@ -19,7 +19,7 @@ test('der perfekte Bot löst alles ohne Fehlversuch', () => {
   play(sim, perfectBot, 400);
   expect(sim.solved).toEqual(PUZZLES.map((p) => p.id));
   const casts = sim.heard.filter((r) => r.type === 'cast');
-  expect(casts).toHaveLength(15);
+  expect(casts).toHaveLength(24);
   expect(casts.every((c) => c.result.kind === 'solution')).toBe(true);
 });
 
@@ -28,11 +28,12 @@ test('der zufällige Bot löst mit 1000 Seeds alles', () => {
 });
 
 test('der wild tippende Bot löst mit 1000 Seeds alles', () => {
+  // Er springt oft zurück und braucht für 24 Rätsel bis zu 115.000 Schritte. Die Grenze soll nur eine Sackgasse zeigen.
   for (let seed = 0; seed < 1000; seed++) {
     const sim = start();
     // Er springt auch in andere Rätsel. Wo er am Ende feststeckt, darf nichts gesperrt sein.
     const bot = wildBot(new Rng(seed));
-    play(sim, (s) => (s.round.phase === 'solved' && s.solved.length < 15 && PUZZLES.at(-1) === s.round.puzzle ? openFirstLeft(s) : bot(s)), 60_000);
+    play(sim, (s) => (s.round.phase === 'solved' && s.solved.length < PUZZLES.length && PUZZLES.at(-1) === s.round.puzzle ? openFirstLeft(s) : bot(s)), 200_000);
   }
 });
 
